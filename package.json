@@ -1,0 +1,1 @@
+{"name":"fortuna-connect-hub","private":true,"version":"0.1.0","workspaces":["apps/admin","apps/website","apps/api"],"scripts":{"dev:admin":"npm run dev --workspace @fortuna/connect-admin","dev:website":"npm run dev --workspace @fortuna/connect-website","dev:api":"npm run dev --workspace @fortuna/connect-api","typecheck":"npm run typecheck --workspace @fortuna/connect-admin"}}

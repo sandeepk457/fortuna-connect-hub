@@ -1,0 +1,46 @@
+import express from "express";
+import rateLimit from "express-rate-limit";
+import { env } from "./config/env.js";
+import { corsMiddleware } from "./config/cors.js";
+import { securityMiddleware } from "./config/security.js";
+import healthRoutes from "./routes/index.js";
+import { notFoundMiddleware, errorMiddleware } from "./middleware/error.middleware.js";
+
+const app = express();
+
+app.disable("x-powered-by");
+
+app.use(securityMiddleware);
+app.use(corsMiddleware);
+app.use(express.json({ limit: "2mb" }));
+app.use(express.urlencoded({ extended: true, limit: "2mb" }));
+
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: {
+      success: false,
+      message: "Too many requests. Please try again later.",
+      code: "RATE_LIMIT_EXCEEDED",
+    },
+  })
+);
+
+app.get("/", (_req, res) => {
+  res.json({
+    success: true,
+    message: "Welcome to Fortuna Connect Hub API",
+    version: "1.0.0",
+    docs: `${env.API_PREFIX}/health`,
+  });
+});
+
+app.use(env.API_PREFIX, healthRoutes);
+
+app.use(notFoundMiddleware);
+app.use(errorMiddleware);
+
+export default app;

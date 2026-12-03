@@ -1,0 +1,6620 @@
+
+@import "tailwindcss";
+
+
+/* =========================================================
+   FORTUNA CONNECT HUB — GLOBAL DESIGN SYSTEM
+   ========================================================= */
+
+:root {
+  --fortuna-red: #c8102e;
+  --fortuna-blue: #005f99;
+  --hub-navy: #08182b;
+  --hub-panel: #122b45;
+  --hub-border: rgba(255, 255, 255, 0.09);
+  --hub-text: #f4f7fb;
+  --hub-muted: #a5b8cc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  overflow-x: hidden;
+  background: var(--hub-navy);
+}
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  color: var(--hub-text);
+  overflow-x: hidden;
+  background: var(--hub-navy);
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* =========================================================
+   LOGIN ROOT
+   ========================================================= */
+
+.fch-login-root {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  overflow: hidden;
+
+  background:
+    radial-gradient(
+      ellipse at 0% 12%,
+      rgba(200, 16, 46, 0.34),
+      transparent 42%
+    ),
+    radial-gradient(
+      ellipse at 100% 100%,
+      rgba(0, 95, 153, 0.28),
+      transparent 45%
+    ),
+    linear-gradient(
+      135deg,
+      #111a2d 0%,
+      #0b1b30 50%,
+      #09213a 100%
+    );
+}
+
+/* =========================================================
+   BACKGROUND EFFECTS
+   ========================================================= */
+
+.fch-bg-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+
+  background-image:
+    linear-gradient(
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px
+    );
+
+  background-size: 42px 42px;
+  opacity: 0.5;
+}
+
+.fch-glow {
+  position: absolute;
+  width: 650px;
+  height: 650px;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: 0.13;
+  pointer-events: none;
+}
+
+.fch-glow-red {
+  top: -250px;
+  left: -200px;
+  background: var(--fortuna-red);
+}
+
+.fch-glow-blue {
+  right: -260px;
+  bottom: -280px;
+  background: var(--fortuna-blue);
+}
+
+.fch-noise {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.025;
+}
+
+/* =========================================================
+   MAIN TWO-COLUMN LAYOUT
+   ========================================================= */
+
+.fch-login-layout {
+  position: relative;
+  z-index: 2;
+
+  width: 100%;
+  min-height: 100svh;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+}
+
+/* =========================================================
+   LEFT BRAND SECTION
+   ========================================================= */
+
+.fch-brand-section {
+  min-width: 0;
+  min-height: 100svh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 30px 5.5vw 24px;
+
+  border-right: 1px solid rgba(255, 255, 255, 0.07);
+
+  background:
+    radial-gradient(
+      ellipse at 8% 10%,
+      rgba(200, 16, 46, 0.15),
+      transparent 55%
+    ),
+    rgba(9, 20, 36, 0.16);
+}
+
+/* =========================================================
+   BRAND HEADER
+   ========================================================= */
+
+.fch-brand-header {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.fch-logo-wrap {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.fch-logo-wrap img {
+  display: block;
+  width: 300px;
+  height: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.fch-product-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  color: #a8bdd4;
+
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.fch-status-dot {
+  width: 8px;
+  height: 8px;
+
+  display: inline-block;
+  border-radius: 50%;
+
+  background: var(--fortuna-red);
+  box-shadow: 0 0 12px rgba(200, 16, 46, 0.65);
+
+  animation: fchPulse 2s ease-in-out infinite;
+}
+
+/* =========================================================
+   BRAND CONTENT
+   ========================================================= */
+
+.fch-brand-content {
+  flex: 1;
+  min-height: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 38px 0 24px;
+}
+
+.fch-eyebrow {
+  width: fit-content;
+
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 12px 18px;
+  margin-bottom: 28px;
+
+  border: 1px solid rgba(200, 16, 46, 0.38);
+  border-radius: 50px;
+
+  background: rgba(200, 16, 46, 0.09);
+
+  color: #f06b85;
+
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.fch-hero-title {
+  max-width: 950px;
+  margin: 0;
+
+  color: #f8f9fc;
+
+  font-size: clamp(42px, 4.3vw, 76px);
+  font-weight: 850;
+  line-height: 1.02;
+  letter-spacing: -3.8px;
+}
+
+.fch-hero-title span {
+  display: inline-block;
+
+  background: linear-gradient(
+    100deg,
+    #e81742 0%,
+    #c8102e 40%,
+    #0065a2 100%
+  );
+
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fch-hero-description {
+  max-width: 760px;
+  margin: 24px 0 0;
+
+  color: #b2c1d2;
+
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+/* =========================================================
+   ORBIT SYSTEM
+   ========================================================= */
+
+.fch-orbit-container {
+  position: relative;
+
+  width: min(100%, 760px);
+  height: 340px;
+
+  margin: 26px auto 18px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  isolation: isolate;
+}
+
+/* Orbit rings */
+
+.fch-orbit {
+  position: absolute;
+
+  top: 50%;
+  left: 50%;
+
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
+}
+
+.orbit-one {
+  width: 270px;
+  height: 270px;
+
+  border: 1px solid rgba(0, 95, 153, 0.55);
+
+  animation: fchOrbitRotate 30s linear infinite;
+}
+
+.orbit-two {
+  width: 370px;
+  height: 230px;
+
+  border: 1px solid rgba(200, 16, 46, 0.36);
+
+  animation: fchOrbitRotateReverse 36s linear infinite;
+}
+
+.orbit-three {
+  width: 520px;
+  height: 310px;
+
+  border: 1px solid rgba(61, 121, 173, 0.18);
+
+  animation: fchOrbitRotate 50s linear infinite;
+}
+
+/* Orbit center — no grey circle background */
+
+.fch-orbit-center {
+  position: absolute;
+  z-index: 5;
+
+  top: 50%;
+  left: 50%;
+
+  width: 230px;
+  height: 230px;
+
+  transform: translate(-50%, -50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Center logo area */
+
+.fch-center-inner {
+  position: relative;
+
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+/* Big Connect Hub logo */
+
+.fch-center-logo {
+  width: 100% !important;
+  max-width: 225px !important;
+
+  height: auto !important;
+  max-height: 150px !important;
+
+  display: block;
+
+  object-fit: contain;
+  object-position: center;
+
+  margin: 0 auto;
+
+  background: transparent !important;
+
+  filter: drop-shadow(0 0 16px rgba(0, 95, 153, 0.16));
+
+  animation: fchLogoFloat 5s ease-in-out infinite;
+}
+
+/* =========================================================
+   ORBIT NODES
+   ========================================================= */
+
+.fch-orbit-node {
+  position: absolute;
+  z-index: 8;
+
+  width: 58px;
+  height: 58px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 18px;
+
+  background: rgba(9, 27, 46, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.035);
+
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.node-one {
+  top: 50%;
+  left: 50%;
+
+  color: #f02c50;
+  border-color: rgba(200, 16, 46, 0.25);
+
+  animation:
+    fchNodeTop 8s ease-in-out infinite,
+    fchNodeGlowRed 3s ease-in-out infinite;
+}
+
+.node-two {
+  top: 50%;
+  left: 50%;
+
+  color: #27a8df;
+  border-color: rgba(0, 95, 153, 0.3);
+
+  animation:
+    fchNodeRight 8s ease-in-out infinite,
+    fchNodeGlowBlue 3.5s ease-in-out infinite;
+}
+
+.node-three {
+  top: 50%;
+  left: 50%;
+
+  color: #ffae32;
+
+  animation:
+    fchNodeBottom 8s ease-in-out infinite,
+    fchNodeGlowGold 4s ease-in-out infinite;
+}
+
+.node-four {
+  top: 50%;
+  left: 50%;
+
+  color: #34c49a;
+
+  animation:
+    fchNodeLeft 8s ease-in-out infinite,
+    fchNodeGlowGreen 4s ease-in-out infinite;
+}
+
+/* =========================================================
+   ORBIT CAPTIONS
+   ========================================================= */
+
+.fch-orbit-caption {
+  position: absolute;
+
+  color: #718ba9;
+
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 2px;
+
+  white-space: nowrap;
+}
+
+.caption-one {
+  top: 26%;
+  right: 25%;
+}
+
+.caption-two {
+  bottom: 24%;
+  right: 22%;
+}
+
+.caption-three {
+  bottom: 24%;
+  left: 22%;
+}
+
+.caption-four {
+  top: 26%;
+  left: 25%;
+}
+
+/* =========================================================
+   FEATURE CARDS
+   ========================================================= */
+
+.fch-feature-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 16px;
+
+  width: 100%;
+  max-width: 850px;
+
+  margin-top: 10px;
+}
+
+.fch-feature-card {
+  min-width: 0;
+
+  display: flex;
+  align-items: center;
+  gap: 16px;
+
+  padding: 15px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 18px;
+
+  background: rgba(17, 39, 63, 0.48);
+
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease,
+    background 0.3s ease;
+}
+
+.fch-feature-card:hover {
+  transform: translateY(-3px);
+
+  border-color: rgba(0, 95, 153, 0.4);
+  background: rgba(22, 48, 76, 0.7);
+}
+
+.fch-feature-icon {
+  width: 46px;
+  height: 46px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  border-radius: 13px;
+}
+
+.red-icon {
+  color: #f32a51;
+  background: rgba(200, 16, 46, 0.09);
+  border: 1px solid rgba(200, 16, 46, 0.18);
+}
+
+.blue-icon {
+  color: #2ba8de;
+  background: rgba(0, 95, 153, 0.12);
+  border: 1px solid rgba(0, 95, 153, 0.25);
+}
+
+.fch-feature-card strong {
+  display: block;
+
+  color: #e8eef6;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.fch-feature-card small {
+  display: block;
+
+  margin-top: 6px;
+
+  color: #91a9c3;
+
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+/* =========================================================
+   LEFT FOOTER
+   ========================================================= */
+
+.fch-brand-footer {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+
+  padding-top: 18px;
+  margin-top: 20px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+
+  color: #6985a2;
+
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.7px;
+}
+
+/* =========================================================
+   RIGHT AUTH SECTION
+   ========================================================= */
+
+.fch-auth-section {
+  min-width: 0;
+  min-height: 100svh;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 34px 5.2vw 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 90% 95%,
+      rgba(0, 95, 153, 0.13),
+      transparent 55%
+    ),
+    rgba(7, 25, 43, 0.3);
+}
+
+/* Top bar */
+
+.fch-auth-topbar {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.fch-topbar-label {
+  color: #8ca6c0;
+
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 2px;
+}
+
+.fch-demo-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+
+  padding: 10px 15px;
+
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 50px;
+
+  background: rgba(19, 43, 66, 0.75);
+
+  color: #b8ccdf;
+
+  font-size: 9px;
+  font-weight: 900;
+  letter-spacing: 1.2px;
+}
+
+.fch-demo-badge > span {
+  width: 7px;
+  height: 7px;
+
+  border-radius: 50%;
+
+  background: #35c59c;
+  box-shadow: 0 0 10px rgba(53, 197, 156, 0.45);
+}
+
+/* Auth content vertical alignment */
+
+.fch-auth-main {
+  width: 100%;
+  max-width: 620px;
+
+  margin: auto;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Login card */
+
+.fch-auth-card {
+  width: 100%;
+
+  padding: 38px;
+
+  border: 1px solid rgba(159, 192, 220, 0.15);
+  border-radius: 28px;
+
+  background:
+    linear-gradient(
+      145deg,
+      rgba(30, 55, 80, 0.92),
+      rgba(17, 39, 62, 0.96)
+    );
+
+  box-shadow:
+    0 30px 80px rgba(0, 0, 0, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.fch-login-form-container {
+  width: 100%;
+  min-width: 0;
+}
+
+/* =========================================================
+   LOGIN FORM ELEMENTS
+   These styles apply to typical LoginForm markup.
+   ========================================================= */
+
+.fch-auth-card h1,
+.fch-auth-card h2 {
+  margin-top: 0;
+  color: #f5f8fc;
+}
+
+.fch-auth-card p {
+  color: #a8bdd2;
+}
+
+.fch-auth-card label {
+  display: block;
+
+  margin-bottom: 10px;
+
+  color: #c7d7e7;
+
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fch-auth-card input {
+  width: 100%;
+  min-height: 60px;
+
+  padding: 0 20px;
+
+  border: 1px solid rgba(133, 172, 207, 0.19);
+  border-radius: 15px;
+
+  outline: none;
+
+  background: rgba(8, 25, 43, 0.55);
+
+  color: #f4f8fc;
+
+  font-size: 14px;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.fch-auth-card input::placeholder {
+  color: #7f9ab6;
+}
+
+.fch-auth-card input:focus {
+  border-color: rgba(0, 95, 153, 0.75);
+
+  background: rgba(8, 25, 43, 0.85);
+
+  box-shadow: 0 0 0 4px rgba(0, 95, 153, 0.12);
+}
+
+/* Buttons */
+
+.fch-auth-card button[type="submit"] {
+  width: 100%;
+  min-height: 62px;
+
+  border: 0;
+  border-radius: 15px;
+
+  background: linear-gradient(
+    105deg,
+    #c8102e,
+    #e31942
+  );
+
+  color: #ffffff;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  box-shadow: 0 12px 28px rgba(200, 16, 46, 0.16);
+
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    filter 0.2s ease;
+}
+
+.fch-auth-card button[type="submit"]:hover {
+  transform: translateY(-2px);
+
+  filter: brightness(1.06);
+
+  box-shadow: 0 16px 34px rgba(200, 16, 46, 0.24);
+}
+
+.fch-auth-card button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+/* Login footer security text */
+
+.fch-auth-card svg {
+  color: #b9cee2;
+}
+
+.fch-auth-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+
+  gap: 8px;
+
+  margin-top: 25px;
+
+  color: #7f9ab5;
+
+  font-size: 11px;
+}
+
+.fch-contact-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+
+  color: #c9d9e8;
+
+  font-weight: 700;
+}
+
+.fch-contact-link svg {
+  color: var(--fortuna-red);
+}
+
+/* =========================================================
+   RIGHT FOOTER
+   ========================================================= */
+
+.fch-auth-footer {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  gap: 14px;
+
+  padding-top: 16px;
+  margin-top: auto;
+
+  color: #6885a2;
+
+  font-size: 9px;
+  letter-spacing: 0.5px;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+
+@keyframes fchPulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.45;
+    transform: scale(0.75);
+  }
+}
+
+@keyframes fchOrbitRotate {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+@keyframes fchOrbitRotateReverse {
+  from {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+
+  to {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+}
+
+/* Orbit nodes move around center */
+
+@keyframes fchNodeTop {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(0, -150px);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(150px, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(0, 150px);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(-150px, 0);
+  }
+}
+
+@keyframes fchNodeRight {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(150px, 0);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(0, 150px);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(-150px, 0);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(0, -150px);
+  }
+}
+
+@keyframes fchNodeBottom {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(0, 150px);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(-150px, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(0, -150px);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(150px, 0);
+  }
+}
+
+@keyframes fchNodeLeft {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(-150px, 0);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(0, -150px);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(150px, 0);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(0, 150px);
+  }
+}
+
+@keyframes fchNodeGlowRed {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(200, 16, 46, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 22px rgba(200, 16, 46, 0.13);
+  }
+}
+
+@keyframes fchNodeGlowBlue {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(0, 95, 153, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 22px rgba(0, 95, 153, 0.18);
+  }
+}
+
+@keyframes fchNodeGlowGold {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(255, 174, 50, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 22px rgba(255, 174, 50, 0.12);
+  }
+}
+
+@keyframes fchNodeGlowGreen {
+  0%,
+  100% {
+    box-shadow: 0 0 0 rgba(52, 196, 154, 0);
+  }
+
+  50% {
+    box-shadow: 0 0 22px rgba(52, 196, 154, 0.12);
+  }
+}
+
+@keyframes fchLogoFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+/* =========================================================
+   LARGE DESKTOP
+   ========================================================= */
+
+@media (min-width: 1500px) {
+  .fch-brand-section {
+    padding-left: 7vw;
+    padding-right: 7vw;
+  }
+
+  .fch-auth-section {
+    padding-left: 6vw;
+    padding-right: 6vw;
+  }
+
+  .fch-orbit-container {
+    height: 390px;
+  }
+
+  .fch-orbit-center {
+    width: 250px;
+    height: 250px;
+  }
+
+  .fch-center-logo {
+    max-width: 245px !important;
+  }
+}
+
+/* =========================================================
+   LAPTOP / SHORT HEIGHT
+   ========================================================= */
+
+@media (max-height: 850px) and (min-width: 1000px) {
+  .fch-brand-section,
+  .fch-auth-section {
+    padding-top: 22px;
+    padding-bottom: 18px;
+  }
+
+  .fch-brand-content {
+    padding-top: 24px;
+    padding-bottom: 12px;
+  }
+
+  .fch-hero-title {
+    font-size: clamp(38px, 3.6vw, 62px);
+  }
+
+  .fch-hero-description {
+    margin-top: 16px;
+  }
+
+  .fch-orbit-container {
+    height: 285px;
+    margin-top: 18px;
+    margin-bottom: 12px;
+  }
+
+  .orbit-one {
+    width: 235px;
+    height: 235px;
+  }
+
+  .orbit-two {
+    width: 320px;
+    height: 195px;
+  }
+
+  .orbit-three {
+    width: 440px;
+    height: 275px;
+  }
+
+  .fch-orbit-center {
+    width: 195px;
+    height: 195px;
+  }
+
+  .fch-center-logo {
+    max-width: 205px !important;
+    max-height: 125px !important;
+  }
+
+  .fch-feature-card {
+    padding: 12px;
+  }
+
+  .fch-brand-footer {
+    margin-top: 14px;
+    padding-top: 12px;
+  }
+
+  .fch-auth-card {
+    padding: 30px;
+  }
+}
+
+/* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (max-width: 1150px) {
+  .fch-login-layout {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+  }
+
+  .fch-brand-section {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+
+  .fch-auth-section {
+    padding-left: 4vw;
+    padding-right: 4vw;
+  }
+
+  .fch-product-label {
+    font-size: 9px;
+    letter-spacing: 1.2px;
+  }
+
+  .fch-hero-title {
+    font-size: clamp(38px, 4vw, 58px);
+    letter-spacing: -2.5px;
+  }
+
+  .fch-orbit-container {
+    height: 300px;
+  }
+
+  .fch-feature-grid {
+    gap: 10px;
+  }
+
+  .fch-feature-card {
+    gap: 10px;
+    padding: 12px;
+  }
+
+  .fch-feature-card small {
+    font-size: 10px;
+  }
+
+  .fch-auth-card {
+    padding: 28px;
+  }
+}
+
+/* =========================================================
+   MOBILE / SMALL TABLET
+   ========================================================= */
+
+@media (max-width: 850px) {
+  .fch-login-root {
+    min-height: 100svh;
+    overflow: visible;
+  }
+
+  .fch-login-layout {
+    min-height: 100svh;
+
+    display: flex;
+    flex-direction: column;
+  }
+
+  .fch-brand-section {
+    min-height: auto;
+    padding: 24px 24px 22px;
+
+    border-right: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .fch-brand-header {
+    flex-wrap: wrap;
+  }
+
+  .fch-logo-wrap img {
+    width: 220px;
+  }
+
+  .fch-product-label {
+    font-size: 9px;
+  }
+
+  .fch-brand-content {
+    padding: 38px 0 20px;
+  }
+
+  .fch-hero-title {
+    font-size: clamp(38px, 8vw, 58px);
+    letter-spacing: -2px;
+  }
+
+  .fch-hero-description {
+    font-size: 14px;
+  }
+
+  .fch-orbit-container {
+    height: 320px;
+    max-width: 620px;
+    margin-top: 28px;
+  }
+
+  .orbit-one {
+    width: 230px;
+    height: 230px;
+  }
+
+  .orbit-two {
+    width: 340px;
+    height: 210px;
+  }
+
+  .orbit-three {
+    width: 440px;
+    height: 285px;
+  }
+
+  .fch-orbit-center {
+    width: 200px;
+    height: 200px;
+  }
+
+  .fch-center-logo {
+    max-width: 210px !important;
+  }
+
+  .fch-feature-grid {
+    max-width: 650px;
+  }
+
+  .fch-brand-footer {
+    margin-top: 20px;
+  }
+
+  .fch-auth-section {
+    min-height: 100svh;
+    padding: 24px;
+  }
+
+  .fch-auth-main {
+    margin: 40px auto;
+  }
+
+  .fch-auth-footer {
+    margin-top: auto;
+  }
+}
+
+/* =========================================================
+   PHONE
+   ========================================================= */
+
+@media (max-width: 560px) {
+  .fch-brand-section,
+  .fch-auth-section {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .fch-brand-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .fch-logo-wrap img {
+    width: 205px;
+  }
+
+  .fch-product-label {
+    white-space: normal;
+  }
+
+  .fch-eyebrow {
+    padding: 10px 13px;
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .fch-hero-title {
+    font-size: clamp(34px, 10vw, 46px);
+    line-height: 1.06;
+    letter-spacing: -1.8px;
+  }
+
+  .fch-hero-description {
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .fch-orbit-container {
+    width: 100%;
+    height: 280px;
+    margin-top: 24px;
+  }
+
+  .orbit-one {
+    width: 190px;
+    height: 190px;
+  }
+
+  .orbit-two {
+    width: 270px;
+    height: 170px;
+  }
+
+  .orbit-three {
+    width: 330px;
+    height: 240px;
+  }
+
+  .fch-orbit-center {
+    width: 170px;
+    height: 170px;
+  }
+
+  .fch-center-logo {
+    max-width: 175px !important;
+    max-height: 110px !important;
+  }
+
+  .fch-orbit-node {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+  }
+
+  .node-one {
+    animation-name: fchNodeTopMobile, fchNodeGlowRed;
+  }
+
+  .node-two {
+    animation-name: fchNodeRightMobile, fchNodeGlowBlue;
+  }
+
+  .node-three {
+    animation-name: fchNodeBottomMobile, fchNodeGlowGold;
+  }
+
+  .node-four {
+    animation-name: fchNodeLeftMobile, fchNodeGlowGreen;
+  }
+
+  .fch-orbit-caption {
+    font-size: 7px;
+    letter-spacing: 1px;
+  }
+
+  .caption-one {
+    right: 14%;
+  }
+
+  .caption-two {
+    right: 12%;
+  }
+
+  .caption-three {
+    left: 12%;
+  }
+
+  .caption-four {
+    left: 14%;
+  }
+
+  .fch-feature-grid {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .fch-feature-card {
+    padding: 12px;
+  }
+
+  .fch-brand-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    font-size: 8px;
+  }
+
+  .fch-auth-section {
+    padding-top: 22px;
+    padding-bottom: 20px;
+  }
+
+  .fch-auth-topbar {
+    gap: 12px;
+  }
+
+  .fch-topbar-label {
+    font-size: 8px;
+    letter-spacing: 1.2px;
+  }
+
+  .fch-demo-badge {
+    padding: 8px 10px;
+    font-size: 8px;
+  }
+
+  .fch-auth-card {
+    padding: 24px 20px;
+    border-radius: 22px;
+  }
+
+  .fch-auth-card input {
+    min-height: 54px;
+    padding: 0 15px;
+  }
+
+  .fch-auth-card button[type="submit"] {
+    min-height: 56px;
+  }
+
+  .fch-auth-bottom {
+    font-size: 10px;
+  }
+
+  .fch-auth-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 8px;
+  }
+}
+
+/* =========================================================
+   MOBILE ORBIT MOVEMENT
+   ========================================================= */
+
+@keyframes fchNodeTopMobile {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(0, -115px);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(115px, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(0, 115px);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(-115px, 0);
+  }
+}
+
+@keyframes fchNodeRightMobile {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(115px, 0);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(0, 115px);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(-115px, 0);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(0, -115px);
+  }
+}
+
+@keyframes fchNodeBottomMobile {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(0, 115px);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(-115px, 0);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(0, -115px);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(115px, 0);
+  }
+}
+
+@keyframes fchNodeLeftMobile {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) translate(-115px, 0);
+  }
+
+  25% {
+    transform: translate(-50%, -50%) translate(0, -115px);
+  }
+
+  50% {
+    transform: translate(-50%, -50%) translate(115px, 0);
+  }
+
+  75% {
+    transform: translate(-50%, -50%) translate(0, 115px);
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY — REDUCE MOTION
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* =========================================
+   CONNECT HUB LOGIN - NO SCROLL FIX
+   ========================================= */
+
+/* Browser viewport lock */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden !important;
+}
+
+html {
+  overflow-x: hidden !important;
+  overflow-y: hidden !important;
+}
+
+body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
+/* Main login screen */
+.fch-login-root {
+  position: fixed !important;
+  inset: 0 !important;
+
+  width: 100vw !important;
+  height: 100dvh !important;
+  min-height: 0 !important;
+  max-height: 100dvh !important;
+
+  overflow: hidden !important;
+}
+
+/* Login layout */
+.fch-login-layout {
+  width: 100%;
+  height: 100%;
+  min-height: 0 !important;
+  max-height: 100% !important;
+
+  display: grid;
+  grid-template-columns: 55% 45%;
+
+  overflow: hidden !important;
+}
+
+/* Left branding panel */
+.fch-brand-section {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+
+  overflow: hidden !important;
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Right authentication panel */
+.fch-auth-section {
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+
+  overflow: hidden !important;
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Left content should shrink inside viewport */
+.fch-brand-content {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+}
+
+/* Header must not expand */
+.fch-brand-header {
+  flex-shrink: 0;
+}
+
+/* Orbit section */
+.fch-orbit-container {
+  position: relative;
+
+  flex-shrink: 1;
+  min-height: 0;
+
+  overflow: visible;
+}
+
+/* Feature cards */
+.fch-feature-grid {
+  flex-shrink: 0;
+}
+
+/* Left footer stays visible */
+.fch-brand-footer {
+  flex-shrink: 0;
+  position: relative;
+  bottom: auto;
+}
+
+/* Right topbar */
+.fch-auth-topbar {
+  flex-shrink: 0;
+}
+
+/* Auth main content */
+.fch-auth-main {
+  flex: 1;
+
+  min-height: 0;
+  overflow: hidden;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+/* Login card */
+.fch-auth-card {
+  flex-shrink: 0;
+  max-height: calc(100% - 20px);
+}
+
+/* Auth footer */
+.fch-auth-footer {
+  flex-shrink: 0;
+  margin-top: auto;
+  position: relative;
+}
+
+/* Remove accidental spacing */
+.fch-login-root *,
+.fch-login-root *::before,
+.fch-login-root *::after {
+  box-sizing: border-box;
+}
+
+/* Orbit animations never increase page dimensions */
+.fch-orbit,
+.fch-orbit-node {
+  transform-origin: center center;
+}
+
+/* Hide browser scrollbar completely */
+::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+
+/* =========================================
+   SMALL SCREEN RESPONSIVE
+   ========================================= */
+
+@media (max-width: 900px) {
+  html,
+  body {
+    overflow: auto !important;
+  }
+
+  .fch-login-root {
+    position: relative !important;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .fch-login-layout {
+    display: flex;
+    flex-direction: column;
+    height: auto !important;
+    min-height: 100dvh !important;
+    overflow: visible !important;
+  }
+
+  .fch-brand-section,
+  .fch-auth-section {
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+
+  .fch-brand-content {
+    overflow: visible !important;
+  }
+
+  .fch-auth-main {
+    overflow: visible !important;
+  }
+
+  .fch-brand-footer,
+  .fch-auth-footer {
+    margin-top: 30px;
+  }
+}
+
+.login-field {
+  width: 100%;
+  margin-bottom: 22px;
+}
+
+.login-field label {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d3e1f0;
+}
+
+.login-input-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.login-input-icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8ba9c5;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.login-input-wrap input {
+  width: 100%;
+  height: 58px;
+  box-sizing: border-box;
+  padding: 0 18px 0 50px;
+  border-radius: 14px;
+  border: 1px solid rgba(120, 160, 200, 0.22);
+  background: rgba(8, 25, 43, 0.65);
+  color: #f4f8fc;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.login-input-wrap input:focus {
+  border-color: #1684c3;
+  box-shadow: 0 0 0 3px rgba(0, 126, 196, 0.12);
+}
+
+.login-input-wrap input::placeholder {
+  color: #819bb5;
+}
+
+/* Login Form Alignment */
+.fch-login-form-container {
+  width: 100%;
+}
+
+.fch-login-form-container form {
+  width: 100%;
+}
+
+.fch-login-form-container input {
+  box-sizing: border-box;
+  width: 100%;
+}
+
+/* Input wrapper alignment */
+.fch-login-form-container input[type="email"],
+.fch-login-form-container input[type="password"],
+.fch-login-form-container input[type="text"] {
+  height: 52px;
+  padding-left: 48px;
+  padding-right: 48px;
+}
+
+/* Icons alignment */
+.fch-login-form-container svg {
+  flex-shrink: 0;
+}
+
+/* Password eye icon */
+.fch-login-form-container button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Form fields spacing */
+.fch-login-form-container form > * {
+  margin-bottom: 18px;
+}
+
+/* =========================================
+   FORTUNA CONNECT HUB - LOGIN INPUT FIX
+========================================= */
+
+.fch-login-form-container .login-field-group {
+  width: 100%;
+  margin-bottom: 20px;
+}
+
+.fch-login-form-container .field-label {
+  display: block;
+  margin-bottom: 10px;
+}
+
+/* Input container */
+.fch-login-form-container .input-wrap {
+  position: relative !important;
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-height: 68px;
+  box-sizing: border-box;
+}
+
+/* Left-side icons */
+.fch-login-form-container .input-icon-left {
+  position: absolute !important;
+  left: 20px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 2;
+  pointer-events: none;
+  width: 20px;
+  height: 20px;
+}
+
+/* Input field */
+.fch-login-form-container .input-wrap input {
+  display: block !important;
+  width: 100% !important;
+  height: 68px !important;
+  box-sizing: border-box !important;
+  padding-left: 58px !important;
+  padding-right: 20px !important;
+  margin: 0 !important;
+}
+
+/* Password field - reserve space for eye icon */
+.fch-login-form-container .password-input-wrap input {
+  padding-left: 58px !important;
+  padding-right: 58px !important;
+}
+
+/* Eye toggle button */
+.fch-login-form-container .password-toggle {
+  position: absolute !important;
+  right: 16px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 3;
+
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 40px !important;
+  height: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+
+  background: transparent !important;
+  border: none !important;
+  cursor: pointer;
+}
+
+/* Prevent icons from being treated like form content */
+.fch-login-form-container .input-wrap svg {
+  flex-shrink: 0;
+}
+
+/* Submit button alignment */
+.fch-login-form-container .login-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Security note */
+.fch-login-form-container .secure-note {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ========================================
+   CONNECT HUB - SOFTER BACKGROUND THEME
+======================================== */
+
+.fch-login-root {
+  background:
+    linear-gradient(
+      125deg,
+      #251a2b 0%,
+      #172337 48%,
+      #102b3e 100%
+    ) !important;
+}
+
+/* Softer red glow */
+.fch-glow-red {
+  opacity: 0.45 !important;
+}
+
+/* Softer blue glow */
+.fch-glow-blue {
+  opacity: 0.35 !important;
+}
+
+/* Reduce grid contrast */
+.fch-bg-grid {
+  opacity: 0.10 !important;
+}
+
+/* =========================================================
+   FORTUNA CONNECT HUB - REGISTRATION PAGE
+========================================================= */
+
+.fch-register-root {
+  position: relative;
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(
+    125deg,
+    #251a2b 0%,
+    #172337 48%,
+    #102b3e 100%
+  );
+  color: #f5f7fb;
+}
+
+.fch-register-layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+}
+
+/* LEFT BRANDING */
+
+.fch-register-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 38px 7%;
+  border-right: 1px solid rgba(120, 160, 200, 0.12);
+}
+
+.fch-register-brand-content {
+  width: 100%;
+  max-width: 700px;
+  margin: auto;
+}
+
+.fch-register-brand-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 65px;
+}
+
+.fch-register-brand-logo img {
+  display: block;
+  width: 340px;
+  max-width: 100%;
+  height: auto;
+  object-fit: contain;
+}
+
+.fch-register-platform-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #a8bdd7;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  white-space: nowrap;
+}
+
+.fch-register-hero {
+  margin-bottom: 45px;
+}
+
+.fch-register-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 20px;
+  border: 1px solid rgba(200, 16, 46, 0.35);
+  border-radius: 50px;
+  background: rgba(200, 16, 46, 0.08);
+  color: #f16a87;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 35px;
+}
+
+.fch-register-hero h1 {
+  margin: 0 0 24px;
+  font-size: clamp(42px, 4.2vw, 72px);
+  line-height: 1.06;
+  letter-spacing: -3px;
+  font-weight: 850;
+}
+
+.fch-register-hero h1 span {
+  background: linear-gradient(90deg, #e10d3c, #0d78b9);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.fch-register-hero p {
+  max-width: 650px;
+  color: #a9bfd9;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.fch-register-benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 35px;
+}
+
+.fch-register-benefit {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 20px;
+  border: 1px solid rgba(120, 160, 200, 0.14);
+  background: rgba(15, 35, 55, 0.4);
+  border-radius: 18px;
+  backdrop-filter: blur(12px);
+}
+
+.fch-register-benefit-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  color: #e61b4b;
+  border-radius: 14px;
+  border: 1px solid rgba(225, 13, 60, 0.2);
+  background: rgba(225, 13, 60, 0.08);
+}
+
+.fch-register-benefit-icon.blue {
+  color: #16a0d8;
+  border-color: rgba(22, 160, 216, 0.2);
+  background: rgba(22, 160, 216, 0.08);
+}
+
+.fch-register-benefit strong,
+.fch-register-benefit span {
+  display: block;
+}
+
+.fch-register-benefit strong {
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.fch-register-benefit div:last-child span {
+  font-size: 11px;
+  color: #94abc5;
+  line-height: 1.6;
+}
+
+.fch-register-brand-footer {
+  padding-top: 24px;
+  border-top: 1px solid rgba(120, 160, 200, 0.1);
+  color: #6986a6;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+/* RIGHT SIDE */
+
+.fch-register-form-section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 30px 6%;
+}
+
+.fch-register-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  color: #91accb;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+}
+
+.fch-register-form-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 0;
+}
+
+.fch-register-card {
+  width: 100%;
+  max-width: 650px;
+  padding: 38px;
+  border-radius: 28px;
+  border: 1px solid rgba(120, 160, 200, 0.2);
+  background: linear-gradient(
+    145deg,
+    rgba(29, 55, 80, 0.94),
+    rgba(19, 43, 65, 0.96)
+  );
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.16);
+  backdrop-filter: blur(24px);
+}
+
+.fch-register-heading {
+  margin-bottom: 28px;
+}
+
+.fch-register-heading h2 {
+  margin: 0 0 10px;
+  font-size: 27px;
+  font-weight: 750;
+  letter-spacing: -0.5px;
+}
+
+.fch-register-heading p {
+  margin: 0;
+  color: #a9bfd8;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+/* FORM */
+
+.fch-register-form {
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+
+.fch-register-field {
+  width: 100%;
+}
+
+.fch-register-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #d3e1f1;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+/* INPUT WRAPPER */
+
+.fch-register-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  height: 54px;
+  border: 1px solid rgba(125, 165, 200, 0.2);
+  border-radius: 15px;
+  background: rgba(9, 27, 44, 0.55);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+
+.fch-register-input-wrap:focus-within {
+  border-color: rgba(0, 120, 190, 0.65);
+  background: rgba(10, 30, 48, 0.8);
+  box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.1);
+}
+
+.fch-register-input-icon {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #8daac7;
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.fch-register-input-wrap input {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0 52px;
+  outline: none;
+  border: none;
+  background: transparent;
+  color: #f2f6fb;
+  font-size: 14px;
+  box-sizing: border-box;
+}
+
+.fch-register-input-wrap input::placeholder {
+  color: #7797b8;
+  opacity: 1;
+}
+
+.fch-register-input-wrap input:focus {
+  outline: none;
+  box-shadow: none;
+}
+
+/* PASSWORD TOGGLE */
+
+.fch-register-password-toggle {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: transparent;
+  color: #9ab6d0;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+
+.fch-register-password-toggle:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/* TERMS */
+
+.fch-register-terms {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #a8bfd8;
+  font-size: 12px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+
+.fch-register-terms input {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-top: 2px;
+  accent-color: #d5103c;
+  cursor: pointer;
+}
+
+/* BUTTON */
+
+.fch-register-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 58px;
+  margin-top: 4px;
+  border: none;
+  border-radius: 15px;
+  background: linear-gradient(105deg, #c8102e, #ed1648);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(200, 16, 46, 0.16);
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.fch-register-submit:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.fch-register-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+/* MESSAGES */
+
+.fch-register-error,
+.fch-register-success {
+  padding: 12px 14px;
+  border-radius: 12px;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fch-register-error {
+  color: #ff9bad;
+  border: 1px solid rgba(225, 13, 60, 0.25);
+  background: rgba(225, 13, 60, 0.08);
+}
+
+.fch-register-success {
+  color: #7ce0b7;
+  border: 1px solid rgba(50, 190, 130, 0.25);
+  background: rgba(50, 190, 130, 0.08);
+}
+
+/* SIGN IN LINK */
+
+.fch-register-signin {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+  color: #8daac7;
+  font-size: 12px;
+}
+
+.fch-register-signin a {
+  color: #e8f2fc;
+  font-weight: 750;
+  text-decoration: none;
+}
+
+.fch-register-signin a:hover {
+  color: #ff4269;
+}
+
+/* FOOTER */
+
+.fch-register-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(120, 160, 200, 0.1);
+  color: #6986a6;
+  font-size: 10px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+  .fch-register-layout {
+    grid-template-columns: 0.85fr 1.15fr;
+  }
+
+  .fch-register-brand {
+    padding: 30px 5%;
+  }
+
+  .fch-register-brand-top {
+    flex-direction: column;
+    align-items: flex-start;
+    margin-bottom: 45px;
+  }
+
+  .fch-register-brand-logo img {
+    width: 290px;
+  }
+
+  .fch-register-benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .fch-register-card {
+    padding: 30px;
+  }
+}
+
+@media (max-width: 760px) {
+  .fch-register-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .fch-register-brand {
+    min-height: auto;
+    padding: 28px 24px 20px;
+    border-right: none;
+  }
+
+  .fch-register-brand-top {
+    margin-bottom: 35px;
+  }
+
+  .fch-register-brand-logo img {
+    width: 250px;
+  }
+
+  .fch-register-hero h1 {
+    font-size: 42px;
+    letter-spacing: -1.8px;
+  }
+
+  .fch-register-hero p {
+    font-size: 14px;
+  }
+
+  .fch-register-benefits {
+    display: none;
+  }
+
+  .fch-register-brand-footer {
+    margin-top: 30px;
+  }
+
+  .fch-register-form-section {
+    padding: 24px;
+  }
+
+  .fch-register-form-area {
+    padding: 28px 0;
+  }
+
+  .fch-register-card {
+    padding: 25px 20px;
+    border-radius: 22px;
+  }
+
+  .fch-register-heading h2 {
+    font-size: 24px;
+  }
+
+  .fch-register-footer {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 420px) {
+  .fch-register-topbar {
+    font-size: 9px;
+    letter-spacing: 1px;
+  }
+
+  .fch-register-hero h1 {
+    font-size: 36px;
+  }
+
+  .fch-register-eyebrow {
+    font-size: 10px;
+    padding: 11px 15px;
+  }
+
+  .fch-register-card {
+    padding: 22px 16px;
+  }
+}
+
+/* ==========================================
+   LOGIN - REGISTER HERE LINK
+========================================== */
+
+.login-register-link {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(135, 170, 205, 0.14);
+  font-size: 12px;
+  color: #9bb2cc;
+}
+
+.login-register-link button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #f04468;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.login-register-link button:hover {
+  color: #ff7894;
+}
+
+/* ==========================================
+   REGISTRATION MODAL OVERLAY
+========================================== */
+
+.fch-registration-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 24px;
+  overflow-y: auto;
+
+  background: rgba(5, 12, 22, 0.76);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* ==========================================
+   REGISTRATION MODAL
+========================================== */
+
+.fch-registration-modal {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+
+  padding: 30px;
+
+  border-radius: 24px;
+  border: 1px solid rgba(125, 165, 200, 0.22);
+
+  background: linear-gradient(
+    145deg,
+    #1d334b 0%,
+    #16283c 55%,
+    #142337 100%
+  );
+
+  color: #f4f7fb;
+
+  box-shadow:
+    0 30px 100px rgba(0, 0, 0, 0.45),
+    0 0 45px rgba(0, 95, 153, 0.07);
+
+  animation: fchRegistrationAppear 0.22s ease-out;
+}
+
+@keyframes fchRegistrationAppear {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* ==========================================
+   MODAL HEADER
+========================================== */
+
+.fch-registration-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  margin-bottom: 24px;
+}
+
+.fch-registration-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 48px;
+  height: 48px;
+
+  border-radius: 15px;
+  border: 1px solid rgba(200, 16, 46, 0.25);
+  background: rgba(200, 16, 46, 0.12);
+  color: #f04468;
+}
+
+.fch-registration-heading-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.fch-registration-eyebrow {
+  display: block;
+  margin-bottom: 7px;
+
+  color: #f04468;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+}
+
+.fch-registration-heading-text h2 {
+  margin: 0;
+  font-size: 23px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.fch-registration-heading-text p {
+  margin: 8px 0 0;
+  color: #9fb6ce;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+.fch-registration-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+
+  width: 36px;
+  height: 36px;
+
+  margin-left: auto;
+
+  border: 1px solid rgba(140, 170, 200, 0.15);
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.035);
+  color: #a8bfd5;
+
+  cursor: pointer;
+}
+
+.fch-registration-close:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fch-registration-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   USER MASTER NOTICE
+========================================== */
+
+.fch-registration-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+
+  margin-bottom: 24px;
+  padding: 14px;
+
+  border: 1px solid rgba(0, 115, 180, 0.22);
+  border-radius: 13px;
+
+  background: rgba(0, 95, 153, 0.09);
+  color: #75bde8;
+}
+
+.fch-registration-notice svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+.fch-registration-notice p {
+  margin: 0;
+  color: #a8c5df;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+/* ==========================================
+   REGISTRATION FIELDS
+========================================== */
+
+.fch-registration-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+}
+
+.fch-registration-field {
+  width: 100%;
+}
+
+.fch-registration-field label {
+  display: block;
+  margin-bottom: 9px;
+  color: #d5e3f1;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.fch-registration-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  height: 54px;
+
+  border: 1px solid rgba(130, 170, 205, 0.2);
+  border-radius: 13px;
+
+  background: rgba(8, 24, 40, 0.52);
+
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fch-registration-input-wrap:focus-within {
+  border-color: rgba(0, 120, 190, 0.7);
+  box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.1);
+}
+
+.fch-registration-input-icon {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  color: #8caac8;
+  pointer-events: none;
+}
+
+.fch-registration-input-wrap input {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+
+  margin: 0;
+  padding: 0 52px;
+
+  border: none;
+  outline: none;
+  box-shadow: none;
+
+  background: transparent;
+  color: #f3f7fb;
+
+  font-size: 13px;
+}
+
+.fch-registration-input-wrap input::placeholder {
+  color: #7895b4;
+  opacity: 1;
+}
+
+.fch-registration-input-wrap input:focus {
+  border: none;
+  outline: none;
+  box-shadow: none;
+}
+
+.fch-registration-eye {
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+
+  padding: 0;
+  border: none;
+  border-radius: 9px;
+
+  background: transparent;
+  color: #91acc8;
+
+  cursor: pointer;
+}
+
+.fch-registration-eye:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.fch-registration-hint {
+  display: block;
+  margin-top: 7px;
+  color: #7e9bb8;
+  font-size: 10px;
+}
+
+/* ==========================================
+   FEEDBACK MESSAGES
+========================================== */
+
+.fch-registration-error {
+  padding: 12px 14px;
+  border-radius: 11px;
+
+  border: 1px solid rgba(225, 45, 75, 0.28);
+  background: rgba(225, 45, 75, 0.08);
+
+  color: #ff9caf;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fch-registration-success {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+
+  padding: 12px 14px;
+  border-radius: 11px;
+
+  border: 1px solid rgba(40, 185, 125, 0.25);
+  background: rgba(40, 185, 125, 0.08);
+
+  color: #7ce0b7;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.fch-registration-success svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ==========================================
+   SAVE & CLEAR BUTTONS
+========================================== */
+
+.fch-registration-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 5px;
+}
+
+.fch-registration-clear,
+.fch-registration-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  height: 52px;
+  padding: 0 22px;
+
+  border-radius: 13px;
+
+  font-size: 13px;
+  font-weight: 800;
+
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.fch-registration-clear {
+  flex: 0 0 110px;
+
+  border: 1px solid rgba(135, 170, 205, 0.22);
+  background: rgba(255, 255, 255, 0.035);
+
+  color: #afc3d8;
+}
+
+.fch-registration-clear:hover:not(:disabled) {
+  border-color: rgba(135, 170, 205, 0.4);
+  background: rgba(255, 255, 255, 0.07);
+  color: white;
+}
+
+.fch-registration-save {
+  flex: 1;
+
+  border: none;
+  background: linear-gradient(105deg, #c8102e, #ed1648);
+  color: white;
+
+  box-shadow: 0 8px 25px rgba(200, 16, 46, 0.16);
+}
+
+.fch-registration-save:hover:not(:disabled) {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.fch-registration-save:disabled,
+.fch-registration-clear:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ==========================================
+   MODAL FOOTER
+========================================== */
+
+.fch-registration-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  margin-top: 22px;
+  padding-top: 17px;
+
+  border-top: 1px solid rgba(125, 165, 200, 0.12);
+
+  color: #7894b2;
+  font-size: 10px;
+}
+
+/* ==========================================
+   RESPONSIVE MODAL
+========================================== */
+
+@media (max-width: 560px) {
+  .fch-registration-overlay {
+    padding: 12px;
+    align-items: center;
+  }
+
+  .fch-registration-modal {
+    padding: 22px 18px;
+    max-height: calc(100vh - 24px);
+    border-radius: 20px;
+  }
+
+  .fch-registration-heading-text h2 {
+    font-size: 20px;
+  }
+
+  .fch-registration-heading-text p {
+    font-size: 11px;
+  }
+
+  .fch-registration-actions {
+    gap: 9px;
+  }
+
+  .fch-registration-clear {
+    flex-basis: 90px;
+    padding: 0 14px;
+  }
+
+  .fch-registration-save {
+    padding: 0 14px;
+  }
+}
+/* =========================================================
+   PREMIUM IVORY AUTH CARDS — SIGN IN & REGISTRATION
+   Additive overrides: preserves existing layout and animations.
+   ========================================================= */
+
+.fch-auth-card,
+.fch-register-card,
+.fch-registration-modal {
+  background:
+    radial-gradient(ellipse at 0% 0%, rgba(255, 255, 255, 0.96) 0%, transparent 56%),
+    linear-gradient(145deg, #fffdf7 0%, #f8f1e4 48%, #f1e6d5 100%);
+  color: #172b40;
+  border: 1px solid rgba(205, 174, 124, 0.38);
+  box-shadow:
+    0 32px 90px rgba(4, 20, 38, 0.28),
+    0 8px 26px rgba(8, 32, 56, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+
+/* Sign-in card typography */
+.fch-auth-card h1,
+.fch-auth-card h2,
+.fch-auth-card h3 {
+  color: #132b43;
+}
+
+.fch-auth-card p {
+  color: #65788b;
+}
+.fch-auth-card label {
+  color: #314a61;
+}
+.fch-auth-card svg {
+  color: #6a7f93;
+}
+
+/* Sign-in fields: warm white surface */
+.fch-auth-card input {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  border: 1px solid rgba(148, 123, 86, 0.24);
+  color: #172f47;
+  box-shadow: inset 0 1px 3px rgba(34, 50, 68, 0.04);
+}
+.fch-auth-card input::placeholder {
+  color: #9a9b98;
+}
+.fch-auth-card input:focus {
+  background: #fffefa;
+  border-color: rgba(0, 95, 153, 0.52);
+  box-shadow: 0 0 0 4px rgba(0, 95, 153, 0.09), 0 5px 16px rgba(18, 45, 68, 0.06);
+}
+.fch-auth-bottom {
+  color: #7b8792;
+}
+
+
+/* Registration modal/card */
+.fch-registration-modal {
+  color: #172b40;
+}
+.fch-registration-heading-text h2 {
+  color: #172b40;
+}
+.fch-registration-heading-text p,
+.fch-registration-footer {
+  color: #6a7b8b;
+}
+.fch-registration-eyebrow {
+  color: #a87932;
+}
+.fch-registration-field label {
+  color: #314a61;
+}
+.fch-registration-input-wrap {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  border: 1px solid rgba(148, 123, 86, 0.24);
+  box-shadow: inset 0 1px 3px rgba(34, 50, 68, 0.04);
+}
+.fch-registration-input-wrap:focus-within {
+  border-color: rgba(0, 95, 153, 0.52);
+  box-shadow: 0 0 0 4px rgba(0, 95, 153, 0.09), 0 5px 16px rgba(18, 45, 68, 0.06);
+}
+.fch-registration-input-wrap input {
+  color: #172f47;
+}
+.fch-registration-input-wrap input::placeholder {
+  color: #9a9b98;
+}
+.fch-registration-input-icon,
+.fch-registration-eye {
+  color: #718397;
+}
+.fch-registration-hint {
+  color: #788795;
+}
+
+/* Standalone registration form, if used */
+.fch-register-card h1,
+.fch-register-card h2,
+.fch-register-card h3 {
+  color: #172b40;
+}
+.fch-register-card p {
+  color: #65788b;
+}
+.fch-register-card label {
+  color: #314a61;
+}
+.fch-register-card input,
+.fch-register-card textarea,
+.fch-register-card select {
+  background: linear-gradient(180deg, #ffffff 0%, #fbf8f1 100%);
+  border: 1px solid rgba(148, 123, 86, 0.24);
+  color: #172f47;
+}
+.fch-register-card input::placeholder,
+.fch-register-card textarea::placeholder {
+  color: #9a9b98;
+}
+.fch-register-card input:focus,
+.fch-register-card textarea:focus,
+.fch-register-card select:focus {
+  background: #fffefa;
+  border-color: rgba(0, 95, 153, 0.52);
+  box-shadow: 0 0 0 4px rgba(0, 95, 153, 0.09);
+}
+/* =========================================
+   CHANGE PASSWORD PAGE - VIEWPORT / FOOTER FIX
+   ========================================= */
+
+html,
+body {
+  min-height: 100%;
+  height: auto;
+}
+
+body {
+  overflow-y: auto !important;
+}
+
+.change-password-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  height: auto !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+.change-password-page * {
+  box-sizing: border-box;
+}
+
+.change-password-card {
+  position: relative;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+@media (max-height: 850px) {
+  .change-password-page {
+    align-items: flex-start !important;
+    padding-top: 24px !important;
+    padding-bottom: 24px !important;
+  }
+
+  .change-password-card {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+  }
+}
+
+@media (max-height: 650px) {
+  .change-password-page {
+    padding-top: 12px !important;
+    padding-bottom: 12px !important;
+  }
+
+  .change-password-card {
+    border-radius: 20px !important;
+  }
+}
+
+/* =========================================================
+   FIX: CHANGE PASSWORD PAGE SCROLL / FOOTER CLIPPING
+   ========================================================= */
+
+html:has(.change-password-page) {
+  height: auto !important;
+  min-height: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+
+body:has(.change-password-page) {
+  height: auto !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  overscroll-behavior: auto !important;
+}
+
+body:has(.change-password-page) > * {
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.change-password-page {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+
+  width: 100% !important;
+  height: auto !important;
+  min-height: 100vh !important;
+  min-height: 100dvh !important;
+  max-height: none !important;
+
+  overflow: visible !important;
+
+  padding-top: 24px !important;
+  padding-bottom: 40px !important;
+}
+
+.change-password-card {
+  flex: 0 0 auto !important;
+
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: none !important;
+
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+
+  overflow: visible !important;
+}
+
+/* Short screen / browser zoom */
+@media (max-height: 900px) {
+  html:has(.change-password-page),
+  body:has(.change-password-page) {
+    overflow-y: auto !important;
+  }
+
+  .change-password-page {
+    padding-top: 16px !important;
+    padding-bottom: 32px !important;
+  }
+}
+
+/* Keep scrolling functional even if scrollbar is visually hidden */
+html:has(.change-password-page)::-webkit-scrollbar,
+body:has(.change-password-page)::-webkit-scrollbar {
+  display: block !important;
+  width: 8px !important;
+}
+
+html:has(.change-password-page)::-webkit-scrollbar-thumb,
+body:has(.change-password-page)::-webkit-scrollbar-thumb {
+  background: rgba(120, 160, 200, 0.35) !important;
+  border-radius: 20px !important;
+}
+
+
+/* =========================================================
+   FORTUNA CONNECT HUB — WORKSPACE / APP SHELL
+   Additive styles — append at the bottom of globals.css
+   ========================================================= */
+
+:root {
+  --fch-sidebar-bg: #101827;
+  --fch-sidebar-border: rgba(255,255,255,0.075);
+  --fch-primary: #c8102e;
+  --fch-primary-dark: #a80d25;
+  --fch-blue: #005f99;
+  --fch-text: #172033;
+  --fch-muted: #7c879a;
+  --fch-border: #e7ebf1;
+  --fch-surface: #ffffff;
+  --fch-page-bg: #f5f7fb;
+  --fch-radius: 14px;
+  --fch-shadow: 0 8px 30px rgba(20,32,55,0.045);
+}
+
+/* APP SHELL */
+
+.app-shell {
+  display: flex;
+  min-height: 100vh;
+  width: 100%;
+  background: var(--fch-page-bg);
+  color: var(--fch-text);
+  overflow: hidden;
+  font-family: inherit;
+}
+
+.app-shell * {
+  box-sizing: border-box;
+}
+
+.app-shell a {
+  text-decoration: none;
+}
+
+.app-shell button {
+  font-family: inherit;
+}
+
+/* SIDEBAR */
+
+.sidebar {
+  width: 264px;
+  min-width: 264px;
+  height: 100vh;
+  height: 100dvh;
+  background: var(--fch-sidebar-bg);
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--fch-sidebar-border);
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  transition: width .25s ease, min-width .25s ease, transform .25s ease;
+  overflow: hidden;
+}
+
+.sidebar-brand {
+  min-height: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  border-bottom: 1px solid var(--fch-sidebar-border);
+}
+
+.brand-lockup {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+
+.brand-lockup.compact {
+  justify-content: center;
+}
+
+.hub-sidebar-logo {
+  width: 39px;
+  height: 39px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand-words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.brand-words strong {
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -.3px;
+  white-space: nowrap;
+  color: #fff;
+}
+
+.brand-words span {
+  font-size: 9px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.43);
+  white-space: nowrap;
+}
+
+.sidebar-collapse,
+.mobile-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(255,255,255,.09);
+  background: rgba(255,255,255,.04);
+  color: rgba(255,255,255,.6);
+  border-radius: 8px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.sidebar-collapse:hover,
+.mobile-close:hover {
+  background: rgba(255,255,255,.1);
+  color: #fff;
+}
+
+/* TENANT SWITCHER */
+
+.tenant-switcher {
+  margin: 16px 12px 20px;
+  min-height: 62px;
+  padding: 11px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,.045);
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.tenant-switcher:hover {
+  background: rgba(255,255,255,.075);
+  border-color: rgba(255,255,255,.14);
+}
+
+.tenant-mark {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(145deg, #c8102e, #ed3b52);
+  border-radius: 9px;
+  font-weight: 800;
+  font-size: 13px;
+  color: #fff;
+}
+
+.tenant-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tenant-copy strong {
+  color: #f5f7fb;
+  font-size: 11px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tenant-copy span {
+  color: rgba(255,255,255,.42);
+  font-size: 10px;
+}
+
+/* NAVIGATION */
+
+.nav-label {
+  padding: 0 21px 9px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.32);
+}
+
+.main-nav {
+  padding: 0 10px 14px;
+  flex: 1;
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.12) transparent;
+}
+
+.main-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.main-nav::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,.12);
+  border-radius: 10px;
+}
+
+.nav-item,
+.nav-group-button {
+  min-height: 43px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 12px;
+  margin-bottom: 3px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: transparent;
+  color: rgba(255,255,255,.64);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  transition: background .18s ease, color .18s ease, border .18s ease;
+}
+
+.nav-item:hover,
+.nav-group-button:hover {
+  background: rgba(255,255,255,.055);
+  color: #fff;
+}
+
+.nav-item.active,
+.nav-item.selected {
+  color: #fff;
+  background: linear-gradient(90deg, rgba(200,16,46,.22), rgba(200,16,46,.08));
+  border-color: rgba(200,16,46,.23);
+}
+
+.nav-item.active::before,
+.nav-item.selected::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  width: 3px;
+  height: 22px;
+  border-radius: 0 4px 4px 0;
+  background: var(--fch-primary);
+}
+
+.nav-item {
+  position: relative;
+}
+
+.nav-item svg,
+.nav-group-button svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  opacity: .85;
+}
+
+.nav-group {
+  margin-bottom: 3px;
+}
+
+.nav-group-button {
+  position: relative;
+}
+
+.nav-group-button.group-active {
+  color: #fff;
+}
+
+.nav-group-button.active-group {
+  background: rgba(255,255,255,.045);
+  color: #fff;
+}
+
+.nav-chevron {
+  margin-left: auto;
+  opacity: .5;
+  transition: transform .2s ease;
+}
+
+.nav-group-button[aria-expanded="true"] .nav-chevron {
+  transform: rotate(180deg);
+}
+
+.sub-nav {
+  margin: 2px 0 8px 16px;
+  padding: 3px 0 3px 15px;
+  border-left: 1px solid rgba(255,255,255,.09);
+}
+
+.sub-nav-item {
+  min-height: 35px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+  border-radius: 7px;
+  font-size: 11px;
+  color: rgba(255,255,255,.46);
+  transition: .18s ease;
+}
+
+.sub-nav-item:hover {
+  color: #fff;
+  background: rgba(255,255,255,.04);
+}
+
+.sub-nav-item.active {
+  color: #fff;
+  background: rgba(200,16,46,.15);
+}
+
+.sub-nav-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.2);
+  flex-shrink: 0;
+}
+
+.sub-nav-item.active .sub-nav-dot {
+  background: #e3344f;
+  box-shadow: 0 0 9px rgba(227,52,79,.55);
+}
+
+/* SIDEBAR BOTTOM */
+
+.sidebar-bottom {
+  padding: 12px;
+  border-top: 1px solid var(--fch-sidebar-border);
+}
+
+.sidebar-help {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 9px;
+  color: rgba(255,255,255,.57);
+  transition: .2s ease;
+  cursor: pointer;
+}
+
+.sidebar-help:hover {
+  background: rgba(255,255,255,.05);
+  color: #fff;
+}
+
+.help-icon {
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255,255,255,.05);
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 8px;
+}
+
+.sidebar-help span {
+  font-size: 11px;
+  font-weight: 550;
+}
+
+.sidebar-version {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 9px 3px;
+  color: rgba(255,255,255,.28);
+  font-size: 9px;
+}
+
+.status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #30bd82;
+  box-shadow: 0 0 8px rgba(48,189,130,.4);
+}
+
+/* COLLAPSED SIDEBAR */
+
+.app-shell.sidebar-collapsed .sidebar {
+  width: 76px;
+  min-width: 76px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 0 12px;
+}
+
+.app-shell.sidebar-collapsed .brand-words,
+.app-shell.sidebar-collapsed .tenant-copy,
+.app-shell.sidebar-collapsed .nav-label,
+.app-shell.sidebar-collapsed .nav-item span,
+.app-shell.sidebar-collapsed .nav-group-button span,
+.app-shell.sidebar-collapsed .nav-chevron,
+.app-shell.sidebar-collapsed .sub-nav,
+.app-shell.sidebar-collapsed .sidebar-help span,
+.app-shell.sidebar-collapsed .sidebar-version {
+  display: none;
+}
+
+.app-shell.sidebar-collapsed .tenant-switcher {
+  justify-content: center;
+  padding: 8px;
+  margin-left: 10px;
+  margin-right: 10px;
+}
+
+.app-shell.sidebar-collapsed .main-nav {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.app-shell.sidebar-collapsed .nav-item,
+.app-shell.sidebar-collapsed .nav-group-button {
+  justify-content: center;
+  padding: 0;
+}
+
+.app-shell.sidebar-collapsed .sidebar-help {
+  justify-content: center;
+  padding: 8px;
+}
+
+/* WORKSPACE COLUMN */
+
+.workspace-column {
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--fch-page-bg);
+}
+
+/* TOPBAR */
+
+.topbar {
+  height: 72px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 30px;
+  background: rgba(255,255,255,.92);
+  border-bottom: 1px solid var(--fch-border);
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  backdrop-filter: blur(16px);
+}
+
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.mobile-menu {
+  display: none;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--fch-border);
+  border-radius: 9px;
+  color: #4b5668;
+  cursor: pointer;
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  color: #97a0af;
+}
+
+.breadcrumb strong {
+  color: #253147;
+  font-weight: 650;
+}
+
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.topbar-icon {
+  width: 37px;
+  height: 37px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #748095;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.topbar-icon:hover,
+.topbar-icon.selected {
+  background: #f4f6fa;
+  border-color: #e8ebf2;
+  color: #26364f;
+}
+
+.notification {
+  position: relative;
+}
+
+.notification::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  background: #c8102e;
+  border: 2px solid white;
+  border-radius: 50%;
+}
+
+.topbar-divider {
+  width: 1px;
+  height: 26px;
+  background: #e7ebf1;
+  margin: 0 8px;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 9px 5px 5px;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: .2s ease;
+}
+
+.profile-button:hover {
+  background: #f6f7fa;
+  border-color: #eceff4;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  background: linear-gradient(135deg, #c8102e, #ed4560);
+  box-shadow: 0 3px 8px rgba(200,16,46,.18);
+}
+
+.profile-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-align: left;
+}
+
+.profile-copy strong {
+  font-size: 11px;
+  color: #263147;
+  font-weight: 650;
+}
+
+.profile-copy span {
+  font-size: 9px;
+  color: #929cad;
+}
+
+.profile-popover {
+  background: #fff;
+  border: 1px solid var(--fch-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 40px rgba(16,24,40,.13);
+  padding: 14px;
+  min-width: 220px;
+  z-index: 100;
+}
+
+.profile-popover-label {
+  padding: 5px 7px 11px;
+  color: #263147;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-popover-rule {
+  height: 1px;
+  background: #edf0f5;
+  margin: 5px 0 9px;
+}
+
+.logout-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #b42335;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .18s ease;
+}
+
+.logout-button:hover {
+  background: #fff1f3;
+}
+
+/* COMMAND SEARCH */
+
+.command-panel {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(520px, calc(100vw - 30px));
+  background: #fff;
+  border: 1px solid #e7ebf1;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(16,24,40,.18);
+  padding: 13px;
+  z-index: 120;
+}
+
+.command-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px 12px;
+  color: #8994a6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.command-clear {
+  border: 0;
+  background: transparent;
+  color: #9aa4b2;
+  cursor: pointer;
+}
+
+.command-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 9px;
+  color: #435067;
+  font-size: 12px;
+  cursor: pointer;
+  transition: .15s ease;
+}
+
+.command-option:hover {
+  background: #f5f7fb;
+  color: #c8102e;
+}
+
+.command-hint {
+  padding: 10px 8px 3px;
+  color: #a1aaba;
+  font-size: 10px;
+}
+
+/* MAIN CONTENT */
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 28px 30px 36px;
+  background: var(--fch-page-bg);
+  overflow-x: hidden;
+}
+
+.main-content > * {
+  max-width: 100%;
+}
+
+/* WORKSPACE FOOTER */
+
+.workspace-footer {
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 12px 30px;
+  background: #fff;
+  border-top: 1px solid var(--fch-border);
+  color: #98a2b3;
+  font-size: 10px;
+}
+
+.workspace-footer a {
+  color: #7b879b;
+  transition: color .2s ease;
+}
+
+.workspace-footer a:hover {
+  color: var(--fch-primary);
+}
+
+/* MOBILE SCRIM */
+
+.mobile-scrim {
+  display: none;
+}
+
+/* GENERAL DASHBOARD CARD HELPERS */
+
+.app-shell .dashboard-card,
+.app-shell .stat-card,
+.app-shell .metric-card {
+  background: #fff;
+  border: 1px solid var(--fch-border);
+  border-radius: var(--fch-radius);
+  box-shadow: var(--fch-shadow);
+}
+
+.app-shell .dashboard-card:hover,
+.app-shell .stat-card:hover,
+.app-shell .metric-card:hover {
+  border-color: #dde3ed;
+}
+
+/* TABLES */
+
+.app-shell table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.app-shell th {
+  color: #7d899d;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+  background: #f8f9fc;
+}
+
+.app-shell th,
+.app-shell td {
+  padding: 13px 15px;
+  border-bottom: 1px solid #edf0f5;
+  text-align: left;
+}
+
+.app-shell td {
+  color: #39465c;
+  font-size: 12px;
+}
+
+.app-shell tbody tr:hover {
+  background: #fafbfe;
+}
+
+/* FORM ELEMENTS */
+
+.app-shell input,
+.app-shell textarea,
+.app-shell select {
+  max-width: 100%;
+  font: inherit;
+}
+
+.app-shell input:focus,
+.app-shell textarea:focus,
+.app-shell select:focus {
+  outline: none;
+  border-color: rgba(200,16,46,.45);
+  box-shadow: 0 0 0 3px rgba(200,16,46,.07);
+}
+
+/* BUTTON TRANSITIONS */
+
+.app-shell button,
+.app-shell a,
+.app-shell [role="button"] {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell button:focus-visible,
+.app-shell a:focus-visible {
+  outline: 2px solid rgba(200,16,46,.5);
+  outline-offset: 2px;
+}
+
+/* SCROLLBAR */
+
+.workspace-column,
+.main-content {
+  scrollbar-width: thin;
+  scrollbar-color: #d9dee8 transparent;
+}
+
+.main-content::-webkit-scrollbar {
+  width: 6px;
+}
+
+.main-content::-webkit-scrollbar-thumb {
+  background: #d9dee8;
+  border-radius: 20px;
+}
+
+/* TABLET */
+
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 238px;
+    min-width: 238px;
+  }
+
+  .topbar {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+
+  .main-content {
+    padding: 24px 22px 30px;
+  }
+
+  .workspace-footer {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 850px) {
+  .app-shell {
+    overflow: visible;
+  }
+
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+    width: 275px;
+    min-width: 275px;
+    transform: translateX(-100%);
+    z-index: 100;
+    box-shadow: 15px 0 45px rgba(0,0,0,.22);
+  }
+
+  .sidebar.mobile-visible {
+    transform: translateX(0);
+  }
+
+  .app-shell.sidebar-collapsed .sidebar {
+    width: 275px;
+    min-width: 275px;
+  }
+
+  .app-shell.sidebar-collapsed .brand-words,
+  .app-shell.sidebar-collapsed .tenant-copy,
+  .app-shell.sidebar-collapsed .nav-label,
+  .app-shell.sidebar-collapsed .nav-item span,
+  .app-shell.sidebar-collapsed .nav-group-button span,
+  .app-shell.sidebar-collapsed .nav-chevron,
+  .app-shell.sidebar-collapsed .sub-nav,
+  .app-shell.sidebar-collapsed .sidebar-help span,
+  .app-shell.sidebar-collapsed .sidebar-version {
+    display: initial;
+  }
+
+  .app-shell.sidebar-collapsed .tenant-switcher {
+    justify-content: flex-start;
+  }
+
+  .app-shell.sidebar-collapsed .nav-item,
+  .app-shell.sidebar-collapsed .nav-group-button {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .mobile-scrim {
+    position: fixed;
+    inset: 0;
+    display: block;
+    background: rgba(9,15,25,.5);
+    backdrop-filter: blur(2px);
+    z-index: 90;
+  }
+
+  .mobile-menu {
+    display: inline-flex;
+  }
+
+  .topbar {
+    height: 64px;
+    min-height: 64px;
+    padding: 0 17px;
+  }
+
+  .topbar-left {
+    gap: 11px;
+  }
+
+  .topbar-actions {
+    gap: 3px;
+  }
+
+  .profile-copy {
+    display: none;
+  }
+
+  .topbar-divider {
+    margin: 0 4px;
+  }
+
+  .main-content {
+    padding: 21px 17px 28px;
+  }
+
+  .workspace-footer {
+    padding: 13px 17px;
+    flex-wrap: wrap;
+  }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 560px) {
+  .topbar {
+    padding: 0 12px;
+  }
+
+  .breadcrumb {
+    font-size: 10px;
+    gap: 5px;
+  }
+
+  .topbar-icon {
+    width: 33px;
+    height: 33px;
+  }
+
+  .topbar-divider {
+    height: 22px;
+    margin: 0 2px;
+  }
+
+  .profile-button {
+    padding: 3px;
+  }
+
+  .avatar {
+    width: 31px;
+    height: 31px;
+    border-radius: 9px;
+  }
+
+  .main-content {
+    padding: 17px 12px 24px;
+  }
+
+  .workspace-footer {
+    font-size: 9px;
+    padding: 12px;
+  }
+}
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar,
+  .nav-item,
+  .nav-group-button,
+  .sub-nav-item,
+  .tenant-switcher,
+  .topbar-icon,
+  .profile-button {
+    transition: none !important;
+  }
+}
+
+
+/* =========================================================
+   FORTUNA CONNECT HUB — SIMS LIGHT WORKSPACE THEME OVERRIDES
+   App/dashboard only. Login, orbit, registration styles preserved.
+   ========================================================= */
+:root {
+  --fch-sidebar-bg: #ffffff;
+  --fch-sidebar-border: #e8edf3;
+  --fch-primary: #c8102e;
+  --fch-primary-dark: #a80d25;
+  --fch-blue: #005f99;
+  --fch-text: #1c2a3d;
+  --fch-muted: #718096;
+  --fch-border: #e5ebf2;
+  --fch-surface: #ffffff;
+  --fch-page-bg: #f3f6fa;
+  --fch-radius: 12px;
+  --fch-shadow: 0 4px 18px rgba(28, 42, 61, .045);
+}
+
+
+/* Workspace base */
+.app-shell {
+  background: var(--fch-page-bg) !important;
+  color: var(--fch-text) !important;
+}
+.app-shell .sidebar {
+  background: #fff !important;
+  color: #26364b !important;
+  border-right: 1px solid #e7edf4 !important;
+  box-shadow: 3px 0 16px rgba(22, 38, 60, .025) !important;
+}
+.app-shell .sidebar-brand {
+  border-bottom-color: #edf1f6 !important;
+}
+.app-shell .brand-words strong { color: #1d2b3f !important; }
+.app-shell .brand-words span { color: #8793a5 !important; }
+.app-shell .sidebar-collapse,
+.app-shell .mobile-close {
+  border: 1px solid #e5eaf1 !important;
+  background: #f8fafc !important;
+  color: #68778b !important;
+}
+.app-shell .sidebar-collapse:hover,
+.app-shell .mobile-close:hover {
+  background: #f1f5f9 !important;
+  color: var(--fch-primary) !important;
+}
+
+/* Tenant / company selector */
+.app-shell .tenant-switcher {
+  background: #f7f9fc !important;
+  border-color: #e7edf4 !important;
+}
+.app-shell .tenant-switcher:hover {
+  background: #f1f5f9 !important;
+  border-color: #d9e2ed !important;
+}
+.app-shell .tenant-copy strong { color: #27364b !important; }
+.app-shell .tenant-copy span { color: #8995a7 !important; }
+
+/* Navigation */
+.app-shell .nav-label { color: #9aa5b4 !important; }
+.app-shell .main-nav { scrollbar-color: #d9e2ec transparent !important; }
+.app-shell .main-nav::-webkit-scrollbar-thumb { background: #d9e2ec !important; }
+.app-shell .nav-item,
+.app-shell .nav-group-button {
+  color: #66758a !important;
+  border-color: transparent !important;
+  background: transparent !important;
+}
+.app-shell .nav-item:hover,
+.app-shell .nav-group-button:hover {
+  background: #f5f7fa !important;
+  color: #26364b !important;
+}
+.app-shell .nav-item.active,
+.app-shell .nav-item.selected {
+  color: #c8102e !important;
+  background: #fff0f3 !important;
+  border-color: #f8d5dd !important;
+  font-weight: 650 !important;
+}
+.app-shell .nav-item.active::before,
+.app-shell .nav-item.selected::before { background: #c8102e !important; }
+.app-shell .nav-group-button.group-active,
+.app-shell .nav-group-button.active-group {
+  color: #2b3b50 !important;
+  background: #f6f8fb !important;
+}
+.app-shell .nav-chevron { color: #8b97a8 !important; }
+.app-shell .sub-nav { border-left-color: #e6ebf2 !important; }
+.app-shell .sub-nav-item { color: #7b889a !important; }
+.app-shell .sub-nav-item:hover {
+  color: #27364b !important;
+  background: #f6f8fb !important;
+}
+.app-shell .sub-nav-item.active {
+  color: #c8102e !important;
+  background: #fff0f3 !important;
+  font-weight: 650 !important;
+}
+.app-shell .sub-nav-dot { background: #cbd5e1 !important; }
+.app-shell .sub-nav-item.active .sub-nav-dot {
+  background: #c8102e !important;
+  box-shadow: 0 0 0 3px rgba(200,16,46,.10) !important;
+}
+
+/* Sidebar bottom */
+.app-shell .sidebar-bottom { border-top-color: #edf1f6 !important; }
+.app-shell .sidebar-help { color: #6c7b90 !important; }
+.app-shell .sidebar-help:hover {
+  color: #27364b !important;
+  background: #f5f7fa !important;
+}
+.app-shell .help-icon {
+  background: #f6f8fb !important;
+  border-color: #e7edf4 !important;
+  color: #6e7c90 !important;
+}
+.app-shell .sidebar-version { color: #a0aab8 !important; }
+
+/* Header and workspace */
+.app-shell .workspace-column,
+.app-shell .main-content { background: #f3f6fa !important; }
+.app-shell .topbar {
+  background: rgba(255,255,255,.97) !important;
+  border-bottom-color: #e6ebf2 !important;
+  box-shadow: 0 2px 8px rgba(23,37,55,.025) !important;
+}
+.app-shell .breadcrumb { color: #98a3b2 !important; }
+.app-shell .breadcrumb strong { color: #28374c !important; }
+.app-shell .mobile-menu {
+  background: #fff !important;
+  border-color: #e5eaf1 !important;
+  color: #617086 !important;
+}
+.app-shell .topbar-icon { color: #718096 !important; }
+.app-shell .topbar-icon:hover,
+.app-shell .topbar-icon.selected {
+  background: #f5f7fa !important;
+  border-color: #e6ebf2 !important;
+  color: #26364b !important;
+}
+.app-shell .topbar-divider { background: #e7edf4 !important; }
+.app-shell .profile-button:hover {
+  background: #f7f9fc !important;
+  border-color: #e8edf3 !important;
+}
+.app-shell .profile-copy strong { color: #26364b !important; }
+.app-shell .profile-copy span { color: #8995a7 !important; }
+.app-shell .command-panel {
+  background: #fff !important;
+  border-color: #e5ebf2 !important;
+  box-shadow: 0 18px 50px rgba(20,32,50,.12) !important;
+}
+.app-shell .command-option { color: #526177 !important; }
+.app-shell .command-option:hover {
+  background: #f5f7fa !important;
+  color: #c8102e !important;
+}
+.app-shell .workspace-footer {
+  background: #fff !important;
+  border-top-color: #e6ebf2 !important;
+  color: #95a0b0 !important;
+}
+.app-shell .workspace-footer a { color: #718096 !important; }
+.app-shell .workspace-footer a:hover { color: #c8102e !important; }
+
+/* Cards and panel surfaces */
+.app-shell .dashboard-card,
+.app-shell .stat-card,
+.app-shell .metric-card,
+.app-shell [class*="card"],
+.app-shell [class*="panel"] {
+  color: inherit;
+}
+.app-shell .dashboard-card,
+.app-shell .stat-card,
+.app-shell .metric-card {
+  border-color: #e5ebf2 !important;
+  background: #fff !important;
+  box-shadow: 0 4px 18px rgba(28,42,61,.045) !important;
+  border-radius: 12px !important;
+}
+.app-shell .dashboard-card:hover,
+.app-shell .stat-card:hover,
+.app-shell .metric-card:hover { border-color: #dbe3ed !important; }
+
+/* Tables */
+.app-shell table { background: #fff !important; }
+.app-shell th {
+  color: #738196 !important;
+  background: #f7f9fc !important;
+  border-bottom-color: #e8edf3 !important;
+}
+.app-shell th,
+.app-shell td { border-bottom-color: #edf1f6 !important; }
+.app-shell td { color: #3d4b60 !important; }
+.app-shell tbody tr:hover { background: #f8fafc !important; }
+
+/* Inputs, select controls, textareas */
+.app-shell input,
+.app-shell textarea,
+.app-shell select {
+  color: #2b3a50;
+  background-color: #fff;
+  border-color: #dfe6ef;
+}
+.app-shell input::placeholder,
+.app-shell textarea::placeholder { color: #a0aaba; }
+.app-shell input:focus,
+.app-shell textarea:focus,
+.app-shell select:focus {
+  border-color: rgba(200,16,46,.42) !important;
+  box-shadow: 0 0 0 3px rgba(200,16,46,.07) !important;
+}
+
+/* Common buttons: primary red, secondary Fortuna blue */
+.app-shell button[class*="primary"],
+.app-shell [class*="btn-primary"],
+.app-shell button[type="submit"] {
+  transition: filter .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.app-shell button[class*="primary"]:hover,
+.app-shell [class*="btn-primary"]:hover,
+.app-shell button[type="submit"]:hover { filter: brightness(1.04); }
+.app-shell button[class*="secondary"],
+.app-shell [class*="btn-secondary"] {
+  border-color: #d5e5f1;
+  color: #005f99;
+}
+
+/* Consistent scrolling */
+.app-shell .workspace-column,
+.app-shell .main-content { scrollbar-color: #d6dee9 transparent !important; }
+.app-shell .main-content::-webkit-scrollbar-thumb { background: #d6dee9 !important; }
+
+/* Mobile overlay */
+.app-shell .mobile-scrim { background: rgba(24,36,52,.28) !important; }
+
+@media (max-width: 850px) {
+  .app-shell .sidebar {
+    background: #fff !important;
+    box-shadow: 15px 0 45px rgba(24,36,52,.13) !important;
+  }
+}
+
+/* ==========================================
+   FORTUNA CONNECT HUB — SIDEBAR GLOSSY HOVER
+   ========================================== */
+
+.app-shell .sidebar {
+  --sidebar-hover-bg: linear-gradient(
+    135deg,
+    rgba(255,255,255,0.98),
+    rgba(246,248,252,0.94),
+    rgba(255,255,255,1)
+  );
+}
+
+/* Sidebar menu items */
+.app-shell .sidebar button,
+.app-shell .sidebar a,
+.app-shell .sidebar [role="button"] {
+  position: relative;
+  transition:
+    background .25s ease,
+    box-shadow .25s ease,
+    transform .22s ease,
+    border-color .25s ease,
+    color .25s ease;
+}
+
+/* Glossy hover */
+.app-shell .sidebar button:hover,
+.app-shell .sidebar a:hover,
+.app-shell .sidebar [role="button"]:hover {
+  background: var(--sidebar-hover-bg);
+  border-color: rgba(200, 16, 46, 0.16);
+  box-shadow:
+    0 5px 16px rgba(15, 35, 65, 0.08),
+    0 2px 5px rgba(200, 16, 46, 0.06),
+    inset 0 1px 0 rgba(255,255,255,0.95);
+  transform: translateY(-1px);
+}
+
+/* Glossy highlight layer */
+.app-shell .sidebar button:hover::before,
+.app-shell .sidebar a:hover::before,
+.app-shell .sidebar [role="button"]:hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.42),
+    rgba(255,255,255,0.06) 55%,
+    transparent
+  );
+}
+
+/* Icon hover */
+.app-shell .sidebar button:hover svg,
+.app-shell .sidebar a:hover svg,
+.app-shell .sidebar [role="button"]:hover svg {
+  filter: drop-shadow(0 1px 2px rgba(200,16,46,.15));
+  transition: filter .2s ease;
+}
+
+/* Smooth active state */
+.app-shell .sidebar button:active,
+.app-shell .sidebar a:active,
+.app-shell .sidebar [role="button"]:active {
+  transform: translateY(0) scale(.985);
+  box-shadow:
+    inset 0 1px 3px rgba(15,35,65,.06);
+}
+
+/* Accessible keyboard focus */
+.app-shell .sidebar button:focus-visible,
+.app-shell .sidebar a:focus-visible,
+.app-shell .sidebar [role="button"]:focus-visible {
+  outline: 2px solid rgba(200,16,46,.35);
+  outline-offset: 2px;
+}
+
+/* ============================================
+   FORTUNA CONNECT HUB - PREMIUM SUBMENU HOVER
+   ============================================ */
+
+.app-shell .sidebar .submenu,
+.app-shell .sidebar [class*="submenu"] {
+  transition: all 0.25s ease;
+}
+
+/* Submenu item base */
+.app-shell .sidebar [class*="submenu"] a,
+.app-shell .sidebar [class*="submenu"] button,
+.app-shell .sidebar [class*="sub-menu"] a,
+.app-shell .sidebar [class*="sub-menu"] button {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  transition: all 0.25s ease;
+}
+
+/* Premium light red gradient hover */
+.app-shell .sidebar [class*="submenu"] a:hover,
+.app-shell .sidebar [class*="submenu"] button:hover,
+.app-shell .sidebar [class*="sub-menu"] a:hover,
+.app-shell .sidebar [class*="sub-menu"] button:hover {
+  background: linear-gradient(
+    110deg,
+    #fff1f4 0%,
+    #ffe5eb 45%,
+    #fff8fa 100%
+  ) !important;
+
+  color: #c8102e !important;
+
+  border-color: rgba(200, 16, 46, 0.13) !important;
+
+  box-shadow:
+    0 5px 14px rgba(200, 16, 46, 0.09),
+    0 2px 5px rgba(24, 39, 75, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+
+  transform: translateY(-1px);
+}
+
+/* Subtle glossy layer */
+.app-shell .sidebar [class*="submenu"] a:hover::before,
+.app-shell .sidebar [class*="submenu"] button:hover::before,
+.app-shell .sidebar [class*="sub-menu"] a:hover::before,
+.app-shell .sidebar [class*="sub-menu"] button:hover::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255,255,255,0.72) 0%,
+    rgba(255,255,255,0.15) 50%,
+    transparent 100%
+  );
+  pointer-events: none;
+  border-radius: inherit;
+}
+
+/* Hover text refinement */
+.app-shell .sidebar [class*="submenu"] a:hover span,
+.app-shell .sidebar [class*="submenu"] button:hover span,
+.app-shell .sidebar [class*="sub-menu"] a:hover span,
+.app-shell .sidebar [class*="sub-menu"] button:hover span {
+  color: #c8102e;
+}
+
+/* Submenu icon hover */
+.app-shell .sidebar [class*="submenu"] a:hover svg,
+.app-shell .sidebar [class*="submenu"] button:hover svg,
+.app-shell .sidebar [class*="sub-menu"] a:hover svg,
+.app-shell .sidebar [class*="sub-menu"] button:hover svg {
+  color: #c8102e;
+  filter: drop-shadow(0 1px 2px rgba(200, 16, 46, 0.15));
+}
+
+/* Smooth click effect */
+.app-shell .sidebar [class*="submenu"] a:active,
+.app-shell .sidebar [class*="submenu"] button:active,
+.app-shell .sidebar [class*="sub-menu"] a:active,
+.app-shell .sidebar [class*="sub-menu"] button:active {
+  transform: scale(0.985);
+}
+
+/* Selected submenu item */
+.app-shell .sidebar [class*="submenu"] a.active,
+.app-shell .sidebar [class*="sub-menu"] a.active {
+  background: linear-gradient(
+    110deg,
+    #ffe9ee,
+    #fff5f7
+  ) !important;
+
+  color: #c8102e !important;
+  border-color: rgba(200, 16, 46, 0.15) !important;
+
+  box-shadow:
+    inset 3px 0 0 #c8102e,
+    0 3px 10px rgba(200, 16, 46, 0.06);
+}
+
+
+/* ============================================
+   FORTUNA CONNECT HUB — BRAND HEADER V1
+   ============================================ */
+
+.app-shell .sidebar-brand {
+  height: 88px;
+  min-height: 88px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: #ffffff;
+  border-bottom: 1px solid #e8edf4;
+}
+
+/* Brand logo + text layout */
+.app-shell .sidebar-brand .brand-lockup {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  text-decoration: none;
+  overflow: hidden;
+}
+
+/* Fortuna logo */
+.app-shell .sidebar-brand .hub-sidebar-logo {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.app-shell .sidebar-brand .brand-lockup:hover .hub-sidebar-logo {
+  transform: scale(1.05);
+  filter: drop-shadow(0 3px 5px rgba(200, 16, 46, 0.14));
+}
+
+/* Branding text block */
+.app-shell .sidebar-brand .brand-words {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+/* FORTUNA */
+.app-shell .sidebar-brand .brand-words strong {
+  color: #18283f !important;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+/* CONNECT HUB */
+.app-shell .sidebar-brand .brand-words strong span {
+  display: block;
+  color: #005f99 !important;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.65px;
+  margin-top: 3px;
+}
+
+/* Product tagline */
+.app-shell .sidebar-brand .brand-words small {
+  color: #8492a6 !important;
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.65px;
+  line-height: 1.2;
+  white-space: nowrap;
+  margin-top: 3px;
+}
+
+/* Header controls */
+.app-shell .sidebar-brand .sidebar-collapse,
+.app-shell .sidebar-brand .mobile-close {
+  width: 29px;
+  height: 29px;
+  flex-shrink: 0;
+  border-radius: 9px;
+  border: 1px solid #e1e8f0;
+  background: #f7f9fc;
+  color: #718198;
+  transition: all 0.22s ease;
+}
+
+.app-shell .sidebar-brand .sidebar-collapse:hover,
+.app-shell .sidebar-brand .mobile-close:hover {
+  background: linear-gradient(135deg, #fff1f4, #ffe3e9);
+  color: #c8102e;
+  border-color: #f0c2cd;
+  box-shadow:
+    0 3px 10px rgba(200, 16, 46, 0.09),
+    inset 0 1px 0 rgba(255,255,255,0.95);
+  transform: translateY(-1px);
+}
+
+/* Collapsed sidebar branding */
+.app-shell.sidebar-collapsed .sidebar-brand {
+  justify-content: center;
+  padding: 0 8px;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand .brand-lockup {
+  justify-content: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .app-shell .sidebar-brand {
+    min-height: 76px;
+    height: 76px;
+    padding: 0 12px;
+  }
+
+  .app-shell .sidebar-brand .hub-sidebar-logo {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px;
+  }
+}
+
+
+/* =========================================
+   CONNECT HUB SIDEBAR BRAND - PREMIUM SIZE
+========================================= */
+
+.sidebar-brand {
+  height: 82px !important;
+  min-height: 82px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #edf0f5 !important;
+  overflow: visible !important;
+}
+
+/* Increase Fortuna logo size */
+.sidebar-brand .brand-lockup {
+  display: flex !important;
+  align-items: center !important;
+  flex: 1 !important;
+  min-width: 0 !important;
+  overflow: visible !important;
+}
+
+.sidebar-brand .hub-sidebar-logo {
+  width: 145px !important;
+  height: auto !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+/* Brand text spacing */
+.sidebar-brand .brand-words {
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  white-space: nowrap !important;
+}
+
+/* Keep collapse button */
+.sidebar-brand .sidebar-collapse {
+  flex-shrink: 0 !important;
+  width: 38px !important;
+  height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Completely hide Close X button */
+.sidebar-brand .mobile-close {
+  display: none !important;
+}
+
+/* Collapsed sidebar logo adjustment */
+.sidebar-collapsed .sidebar-brand {
+  justify-content: center !important;
+  padding: 10px 5px !important;
+}
+
+.sidebar-collapsed .sidebar-brand .brand-words {
+  display: none !important;
+}
+
+.sidebar-collapsed .sidebar-brand .hub-sidebar-logo {
+  width: 38px !important;
+}
+
+/* Desktop polish */
+@media (min-width: 769px) {
+  .sidebar-brand .mobile-close {
+    display: none !important;
+  }
+}
+
+/* SIDEBAR BRAND LOGO */
+.sidebar-brand .brand-lockup {
+  display: flex !important;
+  flex: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.sidebar-brand .hub-sidebar-logo {
+  width: 250px !important;
+  height: 100px !important;
+  max-width: unset !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+.sidebar-brand {
+  height: 100px !important;
+  min-height: 100px !important;
+  padding: 8px 10px !important;
+}
+
+/* Hide close X */
+.sidebar-brand .mobile-close {
+  display: none !important;
+}
+
+/* Preserve collapse control */
+.sidebar-brand .sidebar-collapse {
+  display: flex !important;
+}
+
+/* Collapsed state */
+.sidebar-collapsed .sidebar-brand .hub-sidebar-logo {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+/* ==========================================================
+   FORTUNA CONNECT HUB — SIMS INSPIRED SIDEBAR THEME
+   Primary Red: #C8102E
+========================================================== */
+
+/* ---------- SIDEBAR BRAND HEADER ---------- */
+
+.app-shell .sidebar-brand {
+  height: 112px !important;
+  min-height: 112px !important;
+  padding: 12px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #edf0f5 !important;
+  overflow: visible !important;
+}
+
+.app-shell .sidebar-brand .brand-lockup {
+  flex: 1 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  overflow: visible !important;
+}
+
+.app-shell .sidebar-brand .hub-sidebar-logo {
+  display: block !important;
+  width: 255px !important;
+  height: 100px !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+/* Collapse button */
+.app-shell .sidebar-brand .sidebar-collapse {
+  flex-shrink: 0 !important;
+  width: 40px !important;
+  height: 40px !important;
+  border-radius: 12px !important;
+  background: #f7f9fc !important;
+  border: 1px solid #e4eaf2 !important;
+  color: #64748b !important;
+  transition: all 0.25s ease !important;
+}
+
+.app-shell .sidebar-brand .sidebar-collapse:hover {
+  background: #fff1f3 !important;
+  color: #C8102E !important;
+  border-color: #f5c6d0 !important;
+  box-shadow: 0 4px 12px rgba(200, 16, 46, 0.12) !important;
+  transform: translateY(-1px);
+}
+
+/* Remove X Close */
+.app-shell .sidebar-brand .mobile-close {
+  display: none !important;
+}
+
+
+/* ---------- MENU LABEL — SIMS STYLE ---------- */
+
+.app-shell .sidebar-menu-label {
+  padding: 18px 20px 10px !important;
+  color: #94a3b8 !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  letter-spacing: 0.3px !important;
+  line-height: 1.4 !important;
+  text-transform: uppercase !important;
+}
+
+
+/* ---------- NAVIGATION BASE ---------- */
+
+.app-shell .main-nav {
+  padding: 4px 12px 20px !important;
+  gap: 5px !important;
+}
+
+.app-shell .main-nav .nav-item,
+.app-shell .main-nav .nav-group-button {
+  color: #C8102E !important;
+  font-size: 15px !important;
+  font-weight: 400 !important;
+  border-radius: 12px !important;
+  transition:
+    background 0.22s ease,
+    box-shadow 0.22s ease,
+    transform 0.22s ease,
+    border-color 0.22s ease !important;
+}
+
+/* Main menu icons */
+.app-shell .main-nav .nav-item svg,
+.app-shell .main-nav .nav-group-button svg {
+  color: #C8102E !important;
+  flex-shrink: 0 !important;
+}
+
+/* Dashboard / main links */
+.app-shell .main-nav .nav-item {
+  min-height: 48px !important;
+  padding: 12px 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+}
+
+/* Main menu hover — SIMS premium effect */
+.app-shell .main-nav .nav-item:hover,
+.app-shell .main-nav .nav-group-button:hover {
+  background: linear-gradient(
+    110deg,
+    #fff1f3 0%,
+    #fff8f9 100%
+  ) !important;
+  border-color: #f7d1d9 !important;
+  box-shadow:
+    0 4px 12px rgba(200, 16, 46, 0.10),
+    0 1px 3px rgba(200, 16, 46, 0.06) !important;
+  transform: translateY(-1px) !important;
+}
+
+
+/* ---------- ACTIVE MENU ---------- */
+
+.app-shell .main-nav .nav-item.active {
+  color: #C8102E !important;
+  background: linear-gradient(
+    110deg,
+    #fff0f3 0%,
+    #fff7f8 100%
+  ) !important;
+  border: 1px solid #f7ccd5 !important;
+  box-shadow: 0 3px 10px rgba(200, 16, 46, 0.08) !important;
+  font-weight: 500 !important;
+}
+
+.app-shell .main-nav .nav-item.active svg {
+  color: #C8102E !important;
+}
+
+
+/* ---------- GROUP HEADERS ---------- */
+
+.app-shell .main-nav .nav-group {
+  margin-bottom: 5px !important;
+}
+
+.app-shell .main-nav .nav-group-button {
+  width: 100% !important;
+  min-height: 49px !important;
+  padding: 12px 15px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 14px !important;
+  text-align: left !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  cursor: pointer !important;
+}
+
+.app-shell .main-nav .nav-group-button > span {
+  flex: 1 !important;
+  color: #C8102E !important;
+}
+
+.app-shell .main-nav .nav-group-button .nav-chevron {
+  color: #C8102E !important;
+  transition: transform 0.25s ease !important;
+}
+
+.app-shell .main-nav .nav-group-button .nav-chevron.open {
+  transform: rotate(180deg) !important;
+}
+
+/* Active group */
+.app-shell .main-nav .nav-group-button.active-group {
+  color: #C8102E !important;
+}
+
+
+/* ---------- SUBMENU CONTAINER ---------- */
+
+.app-shell .main-nav .sub-nav {
+  margin: 7px 8px 12px 10px !important;
+  padding: 8px !important;
+  border: 1px solid #b8d5e9 !important;
+  border-radius: 20px !important;
+  background: #edf5fa !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 5px !important;
+}
+
+
+/* ---------- SUBMENU LINKS ---------- */
+
+.app-shell .main-nav .sub-nav-item {
+  min-height: 44px !important;
+  padding: 11px 14px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+  border-radius: 12px !important;
+  color: #C8102E !important;
+  font-size: 14px !important;
+  font-weight: 400 !important;
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  transition: all 0.22s ease !important;
+}
+
+/* Submenu dot */
+.app-shell .main-nav .sub-nav-item .sub-nav-dot {
+  width: 6px !important;
+  height: 6px !important;
+  min-width: 6px !important;
+  border-radius: 50% !important;
+  background: #e4a0ad !important;
+  transition: all 0.22s ease !important;
+}
+
+/* Submenu hover — SIMS style */
+.app-shell .main-nav .sub-nav-item:hover {
+  background: #ffffff !important;
+  color: #C8102E !important;
+  border-color: #d5e5f1 !important;
+  box-shadow:
+    0 4px 12px rgba(30, 64, 100, 0.09),
+    0 1px 4px rgba(200, 16, 46, 0.08) !important;
+  transform: translateY(-1px) !important;
+}
+
+.app-shell .main-nav .sub-nav-item:hover .sub-nav-dot {
+  background: #C8102E !important;
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.08) !important;
+}
+
+/* Selected submenu */
+.app-shell .main-nav .sub-nav-item.active {
+  color: #C8102E !important;
+  background: #ffffff !important;
+  border-color: #f2c5d0 !important;
+  box-shadow: 0 3px 10px rgba(200, 16, 46, 0.08) !important;
+  font-weight: 500 !important;
+}
+
+.app-shell .main-nav .sub-nav-item.active .sub-nav-dot {
+  background: #C8102E !important;
+  box-shadow: 0 0 0 4px rgba(200, 16, 46, 0.10) !important;
+}
+
+
+/* ---------- COLLAPSED SIDEBAR ---------- */
+
+.app-shell.sidebar-collapsed .sidebar-brand {
+  height: 75px !important;
+  min-height: 75px !important;
+  padding: 8px 5px !important;
+  justify-content: center !important;
+}
+
+.app-shell.sidebar-collapsed .hub-sidebar-logo {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-menu-label {
+  display: none !important;
+}
+
+
+/* ---------- SMOOTH MENU ANIMATION ---------- */
+
+.app-shell .main-nav a,
+.app-shell .main-nav button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell .main-nav .nav-group-button:active,
+.app-shell .main-nav .nav-item:active,
+.app-shell .main-nav .sub-nav-item:active {
+  transform: scale(0.985) !important;
+}
+
+
+/* ---------- MOBILE ---------- */
+
+@media (max-width: 768px) {
+  .app-shell .sidebar-brand {
+    height: 95px !important;
+    min-height: 95px !important;
+  }
+
+  .app-shell .sidebar-brand .hub-sidebar-logo {
+    width: 225px !important;
+    height: 85px !important;
+  }
+
+  .app-shell .sidebar-brand .mobile-close {
+    display: none !important;
+  }
+
+  .app-shell .main-nav .nav-item,
+  .app-shell .main-nav .nav-group-button {
+    min-height: 48px !important;
+  }
+}
+
+/* Connect Hub Logo - Final Size Increase */
+.app-shell .sidebar-brand .hub-sidebar-logo {
+  width: 285px !important;
+  height: 112px !important;
+  max-width: none !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+.app-shell .sidebar-brand {
+  height: 120px !important;
+  min-height: 120px !important;
+}
+
+/* Keep collapsed sidebar logo compact */
+.app-shell.sidebar-collapsed .sidebar-brand .hub-sidebar-logo {
+  width: 42px !important;
+  height: 42px !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand {
+  height: 75px !important;
+  min-height: 75px !important;
+}
+
+/* =========================================
+   CONNECT HUB SIDEBAR LOGO — FINAL SIMS SIZE
+   Larger Logo | Proper Fit | No Overflow
+========================================= */
+
+.app-shell .sidebar-brand {
+  width: 100% !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 4px !important;
+  padding: 8px 10px !important;
+  height: 118px !important;
+  min-height: 118px !important;
+  overflow: hidden !important;
+}
+
+/* Logo container — maximum available space */
+.app-shell .sidebar-brand .brand-lockup {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  max-width: calc(100% - 46px) !important;
+  width: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow: visible !important;
+}
+
+/* Expanded Logo — Increased Size */
+.app-shell .sidebar-brand img.hub-sidebar-logo {
+  display: block !important;
+  width: 270px !important;
+  max-width: 100% !important;
+  height: 108px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Collapse Button */
+.app-shell .sidebar-brand .sidebar-collapse {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+  position: relative !important;
+  z-index: 2 !important;
+}
+
+/* Hide Mobile Close Button */
+.app-shell .sidebar-brand .mobile-close {
+  display: none !important;
+}
+
+/* =========================================
+   COLLAPSED SIDEBAR — COMPACT LOGO
+========================================= */
+
+.app-shell.sidebar-collapsed .sidebar-brand {
+  height: 75px !important;
+  min-height: 75px !important;
+  padding: 8px 5px !important;
+  justify-content: center !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand .brand-lockup {
+  flex: 0 0 42px !important;
+  width: 42px !important;
+  max-width: 42px !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand img.hub-sidebar-logo {
+  width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  object-position: center !important;
+}
+
+/* =========================================
+   MOBILE — EXPANDED LOGO
+========================================= */
+
+@media (max-width: 768px) {
+  .app-shell:not(.sidebar-collapsed) .sidebar-brand img.hub-sidebar-logo {
+    width: 250px !important;
+    max-width: 100% !important;
+    height: 100px !important;
+  }
+}
+
+/* ===== Fortuna Connect Hub Sidebar Footer ===== */
+
+.sidebar-footer-card {
+  flex-shrink: 0;
+  padding: 12px 16px 18px;
+  background: #fff;
+  width: 100%;
+}
+
+.sidebar-footer-content {
+  width: 100%;
+  background: #eef5fa;
+  border: 1px solid #e0ebf3;
+  border-radius: 20px;
+  padding: 18px 16px;
+  text-align: center;
+  box-shadow: 0 3px 10px rgba(0, 95, 153, 0.06);
+}
+
+/* Footer Title - Fortuna Primary Red */
+.sidebar-footer-content h3 {
+  color: #005F99 !important;
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+/* Tagline - Fortuna Primary Red */
+.sidebar-footer-content p {
+  color: #C8102E !important;
+  font-size: 13px;
+  line-height: 1.65;
+  margin: 0;
+}
+
+/* Visit Website Button - Normal State */
+.sidebar-footer-button,
+.sidebar-footer-button:link,
+.sidebar-footer-button:visited {
+  display: flex !important;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+
+  margin-top: 16px;
+  padding: 12px 16px;
+
+  background: #C8102E !important;
+  color: #ffffff !important;
+  border: 1px solid #C8102E !important;
+  border-radius: 12px;
+
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+/* Normal Hover - No Glossy Effect */
+.sidebar-footer-button:hover {
+  background: #A50D25 !important;
+  color: #ffffff !important;
+  border-color: #A50D25 !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Click / Active */
+.sidebar-footer-button:active {
+  background: #8F0B20 !important;
+  color: #ffffff !important;
+  border-color: #8F0B20 !important;
+
+  box-shadow: none !important;
+  transform: none !important;
+}
+
+/* Keyboard Focus */
+.sidebar-footer-button:focus-visible {
+  outline: 2px solid rgba(200, 16, 46, 0.3);
+  outline-offset: 2px;
+}
+
+/* Footer stays below scrollable navigation */
+.sidebar-footer-card {
+  position: relative;
+  z-index: 2;
+}
+
+/* Hide in collapsed sidebar */
+.sidebar-collapsed .sidebar-footer-card {
+  display: none !important;
+}
+
+/* =========================================
+   CONNECT HUB LOGO — BOTTOM OVERRIDE
+========================================= */
+
+.app-shell .sidebar-brand .brand-lockup {
+  max-width: calc(100% - 48px) !important;
+  overflow: visible !important;
+}
+
+.app-shell .sidebar-brand img.hub-sidebar-logo {
+  width: 250px !important;
+  max-width: 100% !important;
+  height: 100px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+}
+
+/* Keep collapse button fixed */
+.app-shell .sidebar-brand .sidebar-collapse {
+  flex: 0 0 40px !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+/* Collapsed sidebar logo */
+.app-shell.sidebar-collapsed .sidebar-brand .brand-lockup {
+  max-width: 42px !important;
+  width: 42px !important;
+  flex: 0 0 42px !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand img.hub-sidebar-logo {
+  width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+}
+
+/* Mobile expanded logo */
+@media (max-width: 768px) {
+  .app-shell:not(.sidebar-collapsed) .sidebar-brand img.hub-sidebar-logo {
+    width: 230px !important;
+    max-width: 100% !important;
+    height: 90px !important;
+  }
+}
+
+/* =========================================
+   CONNECT HUB LOGO — FORCE SIZE FIX
+   Prevent logo flex shrinking
+========================================= */
+
+.app-shell .sidebar-brand {
+  position: relative !important;
+  justify-content: flex-start !important;
+  padding-left: 12px !important;
+  padding-right: 55px !important;
+  overflow: visible !important;
+}
+
+.app-shell .sidebar-brand .brand-lockup {
+  flex: 0 0 auto !important;
+  width: 260px !important;
+  max-width: none !important;
+  min-width: 260px !important;
+  overflow: visible !important;
+}
+
+.app-shell .sidebar-brand img.hub-sidebar-logo {
+  width: 260px !important;
+  max-width: none !important;
+  min-width: 260px !important;
+  height: 105px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  flex-shrink: 0 !important;
+}
+
+/* Keep collapse arrow on the right */
+.app-shell .sidebar-brand .sidebar-collapse {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  z-index: 5 !important;
+}
+
+/* Collapsed sidebar — reset expanded logo dimensions */
+.app-shell.sidebar-collapsed .sidebar-brand {
+  padding: 8px 5px !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand .brand-lockup {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  flex: 0 0 42px !important;
+}
+
+.app-shell.sidebar-collapsed .sidebar-brand img.hub-sidebar-logo {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+}
+/* ============================================
+   FORTUNA CONNECT HUB — LOGO WIDTH FIX
+============================================ */
+
+/* Expanded sidebar header */
+.app-shell:not(.sidebar-collapsed) aside.sidebar .sidebar-brand {
+  height: 120px !important;
+  min-height: 120px !important;
+  padding: 10px 12px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  position: relative !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+
+/* Force logo link to 250px */
+.app-shell:not(.sidebar-collapsed) aside.sidebar .sidebar-brand > a.brand-lockup {
+  display: flex !important;
+  flex: 0 0 250px !important;
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+  height: 110px !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  overflow: visible !important;
+  margin: 0 !important;
+}
+
+/* Force actual image dimensions */
+.app-shell:not(.sidebar-collapsed) aside.sidebar .sidebar-brand > a.brand-lockup > img.hub-sidebar-logo {
+  display: block !important;
+  width: 250px !important;
+  min-width: 250px !important;
+  max-width: 250px !important;
+  height: 100px !important;
+  max-height: 100px !important;
+  flex: 0 0 250px !important;
+  object-fit: contain !important;
+  object-position: left center !important;
+  margin: 0 !important;
+}
+
+/* Collapse button */
+.app-shell aside.sidebar .sidebar-brand .sidebar-collapse {
+  position: absolute !important;
+  right: 12px !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+  width: 40px !important;
+  height: 40px !important;
+  z-index: 10 !important;
+}
+
+/* Collapsed sidebar */
+.app-shell.sidebar-collapsed aside.sidebar .sidebar-brand > a.brand-lockup {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px !important;
+  overflow: hidden !important;
+}
+
+.app-shell.sidebar-collapsed aside.sidebar .sidebar-brand > a.brand-lockup > img.hub-sidebar-logo {
+  width: 42px !important;
+  min-width: 42px !important;
+  max-width: 42px !important;
+  height: 42px !important;
+  max-height: 42px !important;
+  flex: 0 0 42px !important;
+  object-fit: contain !important;
+}
+
+/* =========================================
+   SIMS STYLE HEADER SIDEBAR TOGGLE
+========================================= */
+
+.sidebar-header-toggle {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+
+  width: 54px !important;
+  min-width: 54px !important;
+  height: 54px !important;
+
+  background: #ffffff !important;
+  color: #8f3448 !important;
+
+  border: 1px solid #dce3ea !important;
+  border-radius: 12px !important;
+
+  cursor: pointer;
+  flex-shrink: 0 !important;
+
+  transition: background-color 0.2s ease,
+              border-color 0.2s ease;
+}
+
+.sidebar-header-toggle:hover {
+  background: #f8f9fb !important;
+  border-color: #c8102e !important;
+  color: #c8102e !important;
+}
+
+.topbar-left {
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+/* Mobile uses its own navigation button */
+@media (max-width: 768px) {
+  .sidebar-header-toggle {
+    display: none !important;
+  }
+}
+
+
+/* =====================================================
+   FORTUNA CONNECT HUB - UPDATED HEADER
+===================================================== */
+
+.app-shell .topbar {
+  height: 76px !important;
+  min-height: 76px !important;
+  padding: 0 28px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 20px !important;
+  position: sticky !important;
+  top: 0;
+  z-index: 50 !important;
+  background: #ffffff !important;
+  border-bottom: 1px solid #e5eaf0 !important;
+  box-shadow: 0 2px 8px rgba(23, 37, 55, 0.025) !important;
+}
+
+.app-shell .topbar-left {
+  flex: 1;
+  min-width: 0;
+  display: flex !important;
+  align-items: center !important;
+  gap: 18px !important;
+}
+
+.app-shell .topbar-actions {
+  flex: 0 0 auto;
+  display: flex !important;
+  align-items: center !important;
+  gap: 11px !important;
+}
+
+/* Search Bar */
+
+.app-shell .header-search {
+  width: min(390px, 34vw);
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 0 13px;
+  border: 1px solid #dce3eb;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #8b5360;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.app-shell .header-search:focus-within {
+  border-color: #c8102e;
+  box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.06);
+}
+
+.app-shell .header-search input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #26364b;
+  font-size: 13px;
+}
+
+.app-shell .header-search input::placeholder {
+  color: #9aa6b5;
+}
+
+.app-shell .search-shortcut {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border: 1px solid #e2e8ef;
+  border-radius: 6px;
+  background: #f7f9fb;
+  color: #78869a;
+  font-size: 10px;
+}
+
+.app-shell .header-search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: #8995a7;
+  cursor: pointer;
+}
+
+/* Header Icons */
+
+.app-shell .topbar-icon {
+  width: 42px !important;
+  height: 42px !important;
+  flex: 0 0 42px;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #e2e7ee !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  color: #66758a !important;
+  transition: background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease !important;
+}
+
+.app-shell .topbar-icon:hover,
+.app-shell .topbar-icon.selected {
+  background: #fff5f6 !important;
+  border-color: #f0cbd2 !important;
+  color: #c8102e !important;
+}
+
+/* Notification */
+
+.app-shell .notification-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.app-shell .notification {
+  position: relative;
+}
+
+.app-shell .notification i {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+  width: 9px;
+  height: 9px;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #c8102e;
+}
+
+.app-shell .notification-popover {
+  position: absolute;
+  top: calc(100% + 13px);
+  right: -60px;
+  width: 340px;
+  max-width: calc(100vw - 30px);
+  background: #ffffff;
+  border: 1px solid #e5eaf0;
+  border-radius: 14px;
+  box-shadow: 0 14px 40px rgba(24, 39, 58, 0.14);
+  z-index: 150;
+  overflow: hidden;
+}
+
+.app-shell .notification-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 17px 18px;
+  border-bottom: 1px solid #edf0f4;
+}
+
+.app-shell .notification-header > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.app-shell .notification-header strong {
+  color: #26364b;
+  font-size: 14px;
+}
+
+.app-shell .notification-header small {
+  color: #8995a7;
+  font-size: 11px;
+}
+
+.app-shell .notification-status {
+  padding: 5px 9px;
+  border-radius: 20px;
+  background: #fff0f3;
+  color: #c8102e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.app-shell .notification-empty {
+  padding: 30px 22px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.app-shell .notification-empty-icon {
+  width: 52px;
+  height: 52px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: #fff1f3;
+  color: #c8102e;
+}
+
+.app-shell .notification-empty strong {
+  color: #26364b;
+  font-size: 13px;
+}
+
+.app-shell .notification-empty p {
+  max-width: 250px;
+  margin: 8px 0 0;
+  color: #8995a7;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.app-shell .notification-footer {
+  padding: 11px 15px;
+  border-top: 1px solid #edf0f4;
+  background: #fafbfd;
+  color: #929eae;
+  text-align: center;
+  font-size: 10px;
+}
+
+/* Profile */
+
+.app-shell .profile-button {
+  min-height: 48px;
+  gap: 10px !important;
+  padding: 5px 10px 5px 5px !important;
+  border: 1px solid transparent !important;
+  border-radius: 10px !important;
+  background: transparent !important;
+}
+
+.app-shell .profile-button:hover {
+  background: #f7f9fc !important;
+  border-color: #e8edf3 !important;
+}
+
+.app-shell .avatar {
+  width: 36px !important;
+  height: 36px !important;
+  border-radius: 10px !important;
+  background: linear-gradient(135deg, #c8102e, #ed4560) !important;
+  box-shadow: none !important;
+}
+
+.app-shell .profile-copy {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 4px !important;
+  text-align: left !important;
+}
+
+.app-shell .profile-copy b {
+  color: #26364b !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  white-space: nowrap;
+}
+
+.app-shell .profile-copy small {
+  color: #8995a7 !important;
+  font-size: 10px !important;
+  text-transform: uppercase;
+}
+
+/* Profile Dropdown */
+
+.app-shell .profile-popover {
+  position: absolute !important;
+  top: 68px;
+  right: 65px;
+  width: 260px;
+  padding: 17px !important;
+  border: 1px solid #e5eaf0 !important;
+  border-radius: 13px !important;
+  background: #ffffff !important;
+  box-shadow: 0 14px 40px rgba(24, 39, 58, 0.14) !important;
+  z-index: 150 !important;
+}
+
+.app-shell .profile-popover > b,
+.app-shell .profile-popover > small {
+  display: block;
+  margin: 7px 0;
+  color: #26364b;
+  font-size: 12px;
+}
+
+.app-shell .profile-popover > small {
+  color: #8995a7;
+  font-size: 11px;
+}
+
+.app-shell .profile-popover button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #c8102e;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.app-shell .profile-popover button:hover {
+  background: #fff1f3;
+}
+
+/* Logout Icon */
+
+.app-shell .topbar-actions > .logout-button {
+  width: 42px !important;
+  min-width: 42px !important;
+  height: 42px !important;
+  padding: 0 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border: 1px solid #e2e7ee !important;
+  border-radius: 50% !important;
+  background: #ffffff !important;
+  color: #748095 !important;
+}
+
+.app-shell .topbar-actions > .logout-button:hover {
+  background: #fff5f6 !important;
+  border-color: #f0cbd2 !important;
+  color: #c8102e !important;
+}
+
+.app-shell .topbar-divider {
+  height: 28px !important;
+  margin: 0 3px !important;
+}
+
+/* Search Results Panel */
+
+.app-shell .command-panel {
+  position: absolute !important;
+  top: 68px !important;
+  left: auto !important;
+  right: 250px !important;
+  transform: none !important;
+  width: min(420px, calc(100vw - 30px)) !important;
+  background: #ffffff !important;
+  border: 1px solid #e5ebf2 !important;
+  border-radius: 13px !important;
+  box-shadow: 0 18px 50px rgba(20, 32, 50, 0.12) !important;
+  padding: 12px !important;
+  z-index: 120 !important;
+}
+
+.app-shell .command-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 10px 12px;
+  color: #8994a6;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.app-shell .command-title-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.app-shell .command-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  color: #9aa4b2;
+  cursor: pointer;
+}
+
+.app-shell .command-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px;
+  border-radius: 9px;
+  color: #435067 !important;
+  font-size: 12px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: 0.15s ease;
+}
+
+.app-shell .command-option:hover {
+  background: #fff1f3 !important;
+  color: #c8102e !important;
+}
+
+.app-shell .command-option span:last-child {
+  color: #98a3b2;
+  font-size: 10px;
+}
+
+.app-shell .command-no-results {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 25px 12px;
+  color: #8995a7;
+  text-align: center;
+  font-size: 11px;
+}
+
+.app-shell .command-no-results strong {
+  color: #35445a;
+  font-size: 12px;
+}
+
+.app-shell .command-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 8px 3px;
+  color: #a1aaba;
+  font-size: 10px;
+}
+
+/* Remove Workspace Footer Completely */
+
+.app-shell .workspace-footer {
+  display: none !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+}
+
+/* Main Content Uses Available Height */
+
+.app-shell .workspace-column {
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+.app-shell .main-content {
+  flex: 1;
+}
+
+/* Responsive Header */
+
+@media (max-width: 1100px) {
+  .app-shell .topbar {
+    padding-left: 18px !important;
+    padding-right: 18px !important;
+    gap: 12px !important;
+  }
+
+  .app-shell .header-search {
+    width: min(300px, 27vw);
+  }
+
+  .app-shell .search-shortcut {
+    display: none;
+  }
+
+  .app-shell .command-panel {
+    right: 180px !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .app-shell .topbar {
+    height: 66px !important;
+    min-height: 66px !important;
+    padding: 0 12px !important;
+    gap: 8px !important;
+  }
+
+  .app-shell .topbar-left {
+    flex: 0 0 auto;
+    gap: 10px !important;
+  }
+
+  .app-shell .breadcrumb {
+    display: none !important;
+  }
+
+  .app-shell .topbar-actions {
+    flex: 1;
+    justify-content: flex-end;
+    gap: 6px !important;
+  }
+
+  .app-shell .header-search {
+    flex: 1;
+    width: auto;
+    max-width: 230px;
+    height: 40px;
+    padding: 0 9px;
+    gap: 7px;
+  }
+
+  .app-shell .header-search input {
+    font-size: 11px;
+  }
+
+  .app-shell .topbar-icon {
+    width: 36px !important;
+    height: 36px !important;
+    flex-basis: 36px;
+  }
+
+  .app-shell .profile-button {
+    padding: 3px !important;
+  }
+
+  .app-shell .profile-copy,
+  .app-shell .profile-button > svg {
+    display: none !important;
+  }
+
+  .app-shell .avatar {
+    width: 33px !important;
+    height: 33px !important;
+  }
+
+  .app-shell .topbar-divider {
+    display: none;
+  }
+
+  .app-shell .command-panel {
+    position: fixed !important;
+    top: 72px !important;
+    left: 12px !important;
+    right: 12px !important;
+    width: auto !important;
+  }
+
+  .app-shell .notification-popover {
+    right: -45px;
+  }
+}
+
+@media (max-width: 420px) {
+  .app-shell .header-search {
+    max-width: 145px;
+  }
+
+  .app-shell .topbar-actions {
+    gap: 4px !important;
+  }
+
+  .app-shell .topbar-actions > .logout-button {
+    display: none !important;
+  }
+}
+
+
+/* Hide separate header logout icon */
+.app-shell .topbar-actions > .logout-button {
+  display: none !important;
+}
+
+.profile-menu-wrapper {
+  position: relative;
+}
+
+.profile-popover {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  z-index: 1000;
+  width: 320px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 12px 35px rgba(15, 23, 42, 0.12);
+}
+
+.profile-signout-button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: none;
+  border-radius: 10px;
+  background: #fff1f2;
+  color: #c8102e;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.profile-signout-button:hover {
+  background: #ffe4e6;
+}
+
+
+/* ==========================================
+   FORTUNA CONNECT HUB - UNIVERSAL SCROLL FIX
+   ========================================== */
+
+/* App viewport */
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+/* Main application shell */
+.app-shell {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* ==========================================
+   SIDEBAR LAYOUT
+   ========================================== */
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+/* Logo section should stay fixed */
+.sidebar-brand {
+  flex: 0 0 auto;
+}
+
+/* Menu label should stay fixed */
+.sidebar-menu-label {
+  flex: 0 0 auto;
+}
+
+/* Navigation gets remaining available height */
+.main-nav {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+/* Navigation scrollbar - Chrome / Edge */
+.main-nav::-webkit-scrollbar {
+  width: 5px;
+}
+
+.main-nav::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.main-nav::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.main-nav::-webkit-scrollbar-thumb:hover {
+  background: #C8102E;
+}
+
+/* Keep Fortuna branding card at bottom */
+.sidebar-footer-card {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+
+/* ==========================================
+   WORKSPACE LAYOUT
+   ========================================== */
+
+.workspace-column {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+/* Header remains fixed */
+.topbar {
+  flex: 0 0 auto;
+}
+
+/* Every page gets its own vertical scroll */
+.main-content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Main content scrollbar */
+.main-content::-webkit-scrollbar {
+  width: 7px;
+}
+
+.main-content::-webkit-scrollbar-track {
+  background: #f8fafc;
+}
+
+.main-content::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 20px;
+}
+
+.main-content::-webkit-scrollbar-thumb:hover {
+  background: #C8102E;
+}
+
+/* ==========================================
+   COLLAPSED SIDEBAR
+   ========================================== */
+
+.sidebar-collapsed .sidebar {
+  flex-shrink: 0;
+}
+
+.sidebar-collapsed .main-nav {
+  min-height: 0;
+}
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 768px) {
+  .sidebar {
+    height: 100dvh;
+    max-height: 100dvh;
+  }
+
+  .main-nav {
+    min-height: 0;
+  }
+
+  .sidebar-footer-card {
+    flex-shrink: 0;
+  }
+
+  .workspace-column {
+    height: 100dvh;
+    min-height: 0;
+  }
+
+  .main-content {
+    min-height: 0;
+    padding-bottom: 24px;
+  }
+}
