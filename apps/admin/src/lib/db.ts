@@ -1,32 +1,64 @@
-import { Pool, type QueryResult, type QueryResultRow } from "pg";
+
+import {
+  Pool,
+  type QueryResult,
+  type QueryResultRow,
+} from "pg";
 
 declare global {
   // eslint-disable-next-line no-var
-  var starGatePool: Pool | undefined;
+  var fortunaConnectHubPool: Pool | undefined;
+}
+
+function getDatabaseConfig() {
+  const connectionString = process.env.DATABASE_URL;
+
+  if (!connectionString) {
+    throw new Error(
+      "DATABASE_URL is not configured. Set it in .env.local for local development or Vercel Environment Variables for production."
+    );
+  }
+
+  const isManagedDatabase =
+    /neon\.tech|render\.com/i.test(connectionString);
+
+  return {
+    connectionString,
+    ssl: isManagedDatabase
+      ? { rejectUnauthorized: true }
+      : undefined,
+  };
 }
 
 export function getPool(): Pool {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) {
-    throw new Error("DATABASE_URL is not configured. Create .env.local for the Fortuna Connect Hub database.");
-  }
+  if (!global.fortunaConnectHubPool) {
+    const config = getDatabaseConfig();
 
-  if (!global.starGatePool) {
-    const isManagedTls = /neon\.tech|render\.com/i.test(connectionString);
-    global.starGatePool = new Pool({
-      connectionString,
-      max: 10,
-      idleTimeoutMillis: 30_000,
-      connectionTimeoutMillis: 8_000,
-      ssl: isManagedTls ? { rejectUnauthorized: true } : undefined,
+    global.fortunaConnectHubPool = new Pool({
+      ...config,
+      max: 5,
+      idleTimeoutMillis: 20_000,
+      connectionTimeoutMillis: 10_000,
+      keepAlive: true,
+      allowExitOnIdle: true,
+    });
+
+    global.fortunaConnectHubPool.on("error", (error) => {
+      console.error(
+        "[Fortuna Connect Hub] Unexpected PostgreSQL pool error:",
+        error.message
+      );
     });
   }
-  return global.starGatePool;
+
+  return global.fortunaConnectHubPool;
 }
 
-export async function query<T extends QueryResultRow = QueryResultRow>(
+export async function query<
+  T extends QueryResultRow = QueryResultRow
+>(
   text: string,
-  params: unknown[] = [],
+  params: unknown[] = []
 ): Promise<QueryResult<T>> {
   return getPool().query<T>(text, params as never[]);
 }
