@@ -236,10 +236,10 @@ export default function DashboardPage() {
                 </span>
                  FORTUNA CONNECT HUB
                 </div>
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-              Enterprise Business Overview
-            </h1>
-            <p className="mt-2 max-w-xl text-sm leading-6 text-white/80">
+                <h1 className="!text-white text-2xl font-bold tracking-tight sm:text-3xl">
+                Enterprise Business Overview
+                </h1>
+            <p className="mt-2 max-w-xl !text-white/90 text-sm leading-6">
               A unified view of product information, commercial content,
               pricing, promotions and digital channel publishing across your
               supply chain business.

@@ -1,30 +1,16 @@
 
 import {
-  Activity,
   BarChart3,
-  Boxes,
-  CalendarClock,
-  ClipboardList,
-  FileText,
-  Globe,
-  History,
   Layers,
   LayoutDashboard,
   Megaphone,
   Package,
   Send,
   Settings,
-  ShieldCheck,
-  Tags,
-  Users,
   Wallet,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
-
-// --------------------------------------------------
-// Navigation Types
-// --------------------------------------------------
 
 export type NavigationItem = {
   label: string;
@@ -39,131 +25,61 @@ export type NavigationGroup = {
   items: NavigationItem[];
 };
 
-// --------------------------------------------------
-// Main Navigation Groups
-// --------------------------------------------------
-
 export const navigationGroups: NavigationGroup[] = [
-  // Catalog
   {
     label: "Catalog",
     icon: Package,
     items: [
-      {
-        label: "Product Catalog",
-        href: "/products",
-      },
-      {
-        label: "Categories",
-        href: "/categories",
-      },
+      { label: "Product Catalog", href: "/products" },
+      { label: "Categories", href: "/categories" },
     ],
   },
-
-  // Commercial
   {
     label: "Commercial",
     icon: Wallet,
     items: [
-      {
-        label: "Pricing Management",
-        href: "/pricing",
-      },
-      {
-        label: "Promotions & Offers",
-        href: "/promotions",
-      },
+      { label: "Pricing Management", href: "/pricing" },
+      { label: "Promotions & Offers", href: "/promotions" },
     ],
   },
-
-  // Content
   {
     label: "Content",
     icon: Layers,
     items: [
-      {
-        label: "Banner Studio",
-        href: "/banners",
-      },
-      {
-        label: "Content Pages",
-        href: "/content",
-      },
+      { label: "Banner Studio", href: "/banners" },
+      { label: "Content Pages", href: "/content" },
     ],
   },
-
-  // Publishing
   {
     label: "Publishing",
     icon: Send,
     items: [
-      {
-        label: "Website Preview",
-        href: "/publishing/preview",
-      },
-      {
-        label: "Publishing Center",
-        href: "/publishing",
-      },
-      {
-        label: "Publish Schedule",
-        href: "/publishing/schedule",
-      },
-      {
-        label: "Version History",
-        href: "/publishing/history",
-      },
+      { label: "Website Preview", href: "/publishing/preview" },
+      { label: "Publishing Center", href: "/publishing" },
+      { label: "Publish Schedule", href: "/publishing/schedule" },
+      { label: "Version History", href: "/publishing/history" },
     ],
   },
-
-  // Insights
   {
     label: "Insights",
     icon: BarChart3,
     items: [
-      {
-        label: "Analytics",
-        href: "/analytics",
-      },
-      {
-        label: "Reports",
-        href: "/reports",
-      },
-      {
-        label: "Audit History",
-        href: "/audit",
-      },
+      { label: "Analytics", href: "/analytics" },
+      { label: "Reports", href: "/reports" },
+      { label: "Audit History", href: "/audit" },
     ],
   },
-
-  // Administration
   {
     label: "Administration",
     icon: Settings,
     items: [
-      {
-        label: "Users & Roles",
-        href: "/users",
-      },
-      {
-        label: "Menu Management",
-        href: "/menu-management",
-      },
-      {
-        label: "Website Integration",
-        href: "/integration",
-      },
-      {
-        label: "Workspace Settings",
-        href: "/settings",
-      },
+      { label: "Users & Roles", href: "/users" },
+      { label: "Menu Management", href: "/menu-management" },
+      { label: "Website Integration", href: "/integration" },
+      { label: "Workspace Settings", href: "/settings" },
     ],
   },
 ];
-
-// --------------------------------------------------
-// Flat Navigation
-// --------------------------------------------------
 
 export const flatNavigation = navigationGroups.flatMap((group) =>
   group.items.map((item) => ({
@@ -172,22 +88,24 @@ export const flatNavigation = navigationGroups.flatMap((group) =>
   }))
 );
 
-// --------------------------------------------------
-// Resolve Active Navigation
-// --------------------------------------------------
-
-export function resolveNavigation(pathname: string) {
-  return (
-    flatNavigation.find((item) => item.href === pathname) ||
-    flatNavigation.find((item) =>
-      pathname.startsWith(`${item.href}/`)
-    )
-  );
+function normalizePath(pathname: string) {
+  if (!pathname) return "/";
+  const path = pathname.split("?")[0].split("#")[0];
+  if (path === "/") return "/";
+  return path.replace(/\/+$/, "");
 }
 
-// --------------------------------------------------
-// Dashboard Navigation
-// --------------------------------------------------
+export function resolveNavigation(pathname: string) {
+  const currentPath = normalizePath(pathname);
+
+  return [...flatNavigation]
+    .sort((a, b) => b.href.length - a.href.length)
+    .find(
+      (item) =>
+        currentPath === item.href ||
+        currentPath.startsWith(`${item.href}/`)
+    );
+}
 
 export const dashboardNavigation = {
   label: "Dashboard",
@@ -195,14 +113,10 @@ export const dashboardNavigation = {
   icon: LayoutDashboard,
 };
 
-// --------------------------------------------------
-// Dashboard Quick Actions
-// --------------------------------------------------
-
 export const quickActions = [
   {
     label: "Add product",
-    href: "/products",
+    href: "/products/new",
     icon: Package,
   },
   {

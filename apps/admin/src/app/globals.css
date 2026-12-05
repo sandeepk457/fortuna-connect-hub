@@ -6618,3 +6618,266 @@ body {
     padding-bottom: 24px;
   }
 }
+
+
+
+/* =========================================================
+   FORTUNA CONNECT HUB - SIMS DESIGN SYSTEM
+   Typography & Font Colour Standardization
+   ========================================================= */
+
+/* Workspace typography */
+.app-shell,
+.workspace-column,
+.main-content {
+  font-family: Arial, Helvetica, sans-serif;
+  color: #5B2632;
+}
+
+/* Main headings */
+.main-content h1,
+.main-content h2,
+.main-content h3,
+.main-content h4 {
+  color: #4A1F2A;
+}
+
+/* Normal paragraph and descriptive text */
+.main-content p {
+  color: #80505A;
+}
+
+/* Labels and regular form text */
+.main-content label {
+  color: #5B2632;
+}
+
+/* Inputs and dropdowns */
+.main-content input,
+.main-content select,
+.main-content textarea {
+  color: #5B2632;
+  font-family: inherit;
+}
+
+.main-content input::placeholder,
+.main-content textarea::placeholder {
+  color: #9A7A81;
+}
+
+/* Table headings */
+.main-content table thead th {
+  color: #FFFFFF;
+}
+
+/* Table body text */
+.main-content table tbody td {
+  color: #5B2632;
+}
+
+/* Table primary values */
+.main-content table tbody td a,
+.main-content table tbody td .primary-value {
+  color: #005F99;
+  font-weight: 600;
+}
+
+/* Table links and action buttons */
+.main-content table tbody td button {
+  color: #005F99;
+  font-weight: 600;
+}
+
+.main-content table tbody td button:hover {
+  color: #C8102E;
+}
+
+/* Secondary text */
+.main-content .text-secondary,
+.main-content .text-muted {
+  color: #80505A;
+}
+
+/* SIMS-style tab labels */
+.main-content [role="tab"] {
+  color: #5B2632;
+}
+
+.main-content [role="tab"][aria-selected="true"] {
+  color: #FFFFFF;
+  background-color: #C8102E;
+}
+
+/* Fortuna brand focus */
+.main-content input:focus,
+.main-content select:focus,
+.main-content textarea:focus {
+  border-color: #005F99;
+  outline-color: #005F99;
+}
+
+/* Buttons */
+.main-content .btn-primary {
+  background-color: #005F99;
+  color: #FFFFFF;
+}
+
+.main-content .btn-danger {
+  background-color: #C8102E;
+  color: #FFFFFF;
+}
+
+/* Quick Stats */
+.main-content .quick-stats {
+  color: #5B2632;
+}
+
+.main-content .quick-stats .stat-label {
+  color: #5B2632;
+}
+
+.main-content .quick-stats .stat-value {
+  color: #005F99;
+  font-weight: 700;
+}
+
+
+
+/* =====================================================
+   FORTUNA SIMS - PRODUCT CATALOGUE TEXT COLOUR FIX
+   ===================================================== */
+
+/* Main page text */
+body main {
+  color: #5B2632 !important;
+}
+
+/* Page headings */
+body main h1,
+body main h2,
+body main h3,
+body main h4 {
+  color: #4A1F2A !important;
+}
+
+/* Descriptions and labels */
+body main p,
+body main label {
+  color: #80505A !important;
+}
+
+/* Product table body */
+body main table tbody td {
+  color: #5B2632 !important;
+}
+
+/* SKU, category, brand and price */
+body main table tbody td:first-child,
+body main table tbody td:nth-child(3),
+body main table tbody td:nth-child(4),
+body main table tbody td:nth-child(6) {
+  color: #005F99 !important;
+  font-weight: 600 !important;
+}
+
+/* Product name */
+body main table tbody td:nth-child(2) {
+  color: #4A1F2A !important;
+  font-weight: 600 !important;
+}
+
+/* Table header must remain white */
+body main table thead th {
+  color: #FFFFFF !important;
+}
+
+/* Search and dropdown text */
+body main input,
+body main select,
+body main textarea {
+  color: #5B2632 !important;
+}
+
+/* SIMS style inactive tabs */
+body main button {
+  font-family: inherit;
+}
+
+/* Quick Stats */
+body main aside {
+  color: #5B2632 !important;
+}
+
+body main aside h3 {
+  color: #4A1F2A !important;
+}
+
+
+
+/* =====================================================
+   FORTUNA CONNECT HUB
+   KPI CARD - FINAL WHITE TEXT OVERRIDE
+   ===================================================== */
+
+/* KPI card title */
+body main .fortuna-kpi-card p.fortuna-kpi-title {
+  color: #FFFFFF !important;
+}
+
+/* KPI card number */
+body main .fortuna-kpi-card p.fortuna-kpi-value {
+  color: #FFFFFF !important;
+  font-weight: 700 !important;
+}
+
+/* KPI description */
+body main .fortuna-kpi-card p.fortuna-kpi-description {
+  color: rgba(255, 255, 255, 0.90) !important;
+}
+
+/* KPI footer text */
+body main .fortuna-kpi-card .fortuna-kpi-footer,
+body main .fortuna-kpi-card .fortuna-kpi-footer span {
+  color: rgba(255, 255, 255, 0.95) !important;
+}
+
+/* KPI icons */
+body main .fortuna-kpi-card svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
+}
+
+
+/* LOGIN HERO HEADING - INLINE SECOND LINE FIX */
+
+.fch-hero-title .fch-line-one {
+  display: inline !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
+
+.fch-hero-title .fch-line-two {
+  display: inline-block !important;
+  white-space: nowrap !important;
+}
+
+.fch-hero-title .fch-hero-white {
+  display: inline !important;
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+  background: none !important;
+}
+
+.fch-hero-title .fch-hero-gradient {
+  display: inline !important;
+  background: linear-gradient(90deg, #C8102E, #005F99) !important;
+  background-clip: text !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
+}
+
+.fch-hero-description {
+  color: #F5E6D3 !important;
+  -webkit-text-fill-color: #F5E6D3 !important;
+}

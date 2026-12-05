@@ -48,11 +48,16 @@ export default function LoginPage() {
               INTELLIGENT BUSINESS CONNECTIVITY
             </div>
 
-            <h1 className="fch-hero-title">
-              Everything connected.
-              <br />
-              Business <span>accelerated.</span>
-            </h1>
+           <h1 className="fch-hero-title">
+  <span className="fch-line-one">
+    Everything connected.
+  </span>
+  <br />
+  <span className="fch-line-two">
+    <span className="fch-hero-white">Business</span>{" "}
+    <span className="fch-hero-gradient">accelerated.</span>
+  </span>
+</h1>
 
             <p className="fch-hero-description">
               A unified workspace for managing products, pricing, promotions
