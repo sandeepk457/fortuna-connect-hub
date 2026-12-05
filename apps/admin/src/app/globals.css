@@ -6881,3 +6881,11 @@ body main .fortuna-kpi-card svg {
   color: #F5E6D3 !important;
   -webkit-text-fill-color: #F5E6D3 !important;
 }
+
+/* FORTUNA UNIVERSAL COLOURED HEADER TYPOGRAPHY */
+
+body main .fortuna-header-white,
+body main .fortuna-header-white * {
+  color: #FFFFFF !important;
+  -webkit-text-fill-color: #FFFFFF !important;
+}
