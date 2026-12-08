@@ -1,10 +1,16 @@
+
 import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { checkDatabaseConnection } from "../config/database.js";
+import usersRoutes from "../modules/users/users.routes.js";
 
 const router = Router();
+console.log("MAIN ROUTER INSTANCE CREATED");
 
+console.log("✅ MAIN API ROUTER LOADED");
+
+// Health check
 router.get(
   "/health",
   asyncHandler(async (_req, res) => {
@@ -20,15 +26,48 @@ router.get(
       };
     }
 
-    res.status(200).json(
-      new ApiResponse("Fortuna Connect Hub API is running", {
-        service: "Fortuna Connect Hub Backend",
-        status: "healthy",
-        timestamp: new Date().toISOString(),
-        database,
-      })
+    const healthy = database.connected;
+
+    res.status(healthy ? 200 : 503).json(
+      new ApiResponse(
+        healthy
+          ? "Fortuna Connect Hub API is running"
+          : "Database connection unavailable",
+        {
+          service: "Fortuna Connect Hub Backend",
+          status: healthy ? "healthy" : "unhealthy",
+          timestamp: new Date().toISOString(),
+          database,
+        }
+      )
     );
   })
 );
+
+// TEMPORARY MAIN ROUTER DEBUG
+router.get("/router-debug", (_req, res) => {
+  console.log("MAIN ROUTER DEBUG HIT");
+
+  res.status(200).json({
+    success: true,
+    message: "Main API router is working",
+  });
+});
+
+// Users module
+router.use("/users", usersRoutes);
+
+console.log("========== USERS ROUTER DEBUG ==========");
+console.log("USERS ROUTER TYPE:", typeof usersRoutes);
+
+console.log(
+  (usersRoutes as any).stack?.map((layer: any) => ({
+    path: layer.route?.path,
+    methods: layer.route?.methods,
+    name: layer.name,
+  }))
+);
+
+console.log("========================================");
 
 export default router;
