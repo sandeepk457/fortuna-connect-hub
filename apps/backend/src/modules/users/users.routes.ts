@@ -28,3 +28,5 @@ router.patch("/:id/status", asyncHandler(usersController.updateStatus));
 router.delete("/:id", asyncHandler(usersController.delete));
 
 export default router;
+
+
