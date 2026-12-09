@@ -29,7 +29,7 @@ async function proxyRequest(
     const queryString = request.nextUrl.search;
 
     const targetUrl =
-      `${BACKEND_API_URL.replace(/\/+$/, "")}/${endpoint}${queryString}`;
+  `${BACKEND_API_URL.replace(/\/+$/, "")}/api/v1/${endpoint}${queryString}`;
 
     const headers = new Headers();
 
