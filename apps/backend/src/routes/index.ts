@@ -4,6 +4,7 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { checkDatabaseConnection } from "../config/database.js";
 import usersRoutes from "../modules/users/users.routes.js";
+import { authRoutes } from "../modules/auth/auth.routes.js";
 
 const router = Router();
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -53,6 +54,9 @@ router.get("/router-debug", (_req, res) => {
     message: "Main API router is working",
   });
 });
+
+// Auth module
+router.use("/auth", authRoutes);
 
 // Users module
 router.use("/users", usersRoutes);

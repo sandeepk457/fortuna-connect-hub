@@ -11,6 +11,12 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().default("15m"),
   JWT_REFRESH_EXPIRES_IN: z.string().default("7d"),
   CORS_ORIGIN: z.string().default("http://localhost:3000"),
+  MAIL_USER: z.string().default(""),
+  MAIL_PASS: z.string().default(""),
+  MAIL_HOST: z.string().default("smtp.gmail.com"),
+  MAIL_PORT: z.coerce.number().default(587),
+  MAIL_SECURE: z.string().default("false"),
+  APP_URL: z.string().default("http://localhost:3000"),
 });
 
 const parsed = envSchema.safeParse(process.env);

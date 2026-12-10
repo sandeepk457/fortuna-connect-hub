@@ -309,6 +309,10 @@ export default function UsersPage() {
   const [formError, setFormError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
+  const [invitationLoadingId, setInvitationLoadingId] = useState<string | null>(null);
+  const [invitationLink, setInvitationLink] = useState("");
+  const [invitationMessage, setInvitationMessage] = useState("");
+
   const [form, setForm] = useState(INITIAL_FORM);
 
   // ----------------------------------------------
@@ -578,6 +582,82 @@ export default function UsersPage() {
     }
   }
 
+
+
+async function handleGenerateInvitation(user: UserRecord) {
+  if (user.is_active || user.is_locked) return;
+
+  if (!window.confirm(`Generate a registration invitation for ${user.email}?`)) {
+    return;
+  }
+
+  setInvitationLoadingId(user.user_id);
+  setInvitationLink("");
+  setInvitationMessage("");
+  setError("");
+
+  try {
+    const response = await fetch("/api/backend/auth/invitations", {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json",
+      },
+      body: JSON.stringify({
+        userId: user.user_id,
+      }),
+    });
+
+    const result = await readApiResponse<{
+      userId: string;
+      username: string;
+      email: string;
+      fullName: string | null;
+      invitationToken: string;
+      expiresAt: string;
+      expiresInHours: number;
+    }>(response);
+
+    const token = result.data.invitationToken;
+
+    if (!token) {
+      throw new Error("Invitation token was not returned by the server.");
+    }
+
+    const link = `${window.location.origin}/register?token=${encodeURIComponent(token)}`;
+
+    setInvitationLink(link);
+    setInvitationMessage(
+      `Invitation generated for ${result.data.email}. Valid for ${result.data.expiresInHours} hours.`
+    );
+
+    await loadUsers();
+  } catch (err) {
+    setError(
+      err instanceof Error
+        ? err.message
+        : "Unable to generate invitation."
+    );
+  } finally {
+    setInvitationLoadingId(null);
+  }
+}
+
+async function handleCopyInvitationLink() {
+  if (!invitationLink) return;
+
+  try {
+    await navigator.clipboard.writeText(invitationLink);
+    setSuccessMessage("Invitation link copied successfully.");
+  } catch {
+    setError("Unable to copy invitation link. Please copy it manually.");
+  }
+}
+
+
+
+
   // ----------------------------------------------
   // KPI CALCULATIONS
   // ----------------------------------------------
@@ -696,6 +776,64 @@ export default function UsersPage() {
           </button>
         </div>
       )}
+
+
+
+      {/* INVITATION LINK */}
+
+      {invitationLink && (
+        <div className="rounded-xl border border-blue-200 bg-blue-50 p-5">
+          <div className="flex items-start gap-3">
+            <Mail size={20} className="mt-0.5 shrink-0 text-blue-700" />
+
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-bold text-blue-900">
+                Registration Invitation Generated
+              </h3>
+
+              <p className="mt-1 text-sm text-blue-800">
+                {invitationMessage}
+              </p>
+
+              <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                <input
+                  readOnly
+                  value={invitationLink}
+                  className="h-10 min-w-0 flex-1 rounded-lg border border-blue-200 bg-white px-3 text-xs text-slate-700 outline-none"
+                />
+
+                <button
+                  type="button"
+                  onClick={() => void handleCopyInvitationLink()}
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-blue-700 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-800"
+                >
+                  <CheckCircle2 size={15} />
+                  Copy Invitation Link
+                </button>
+              </div>
+
+              <p className="mt-2 text-xs text-blue-700">
+                This invitation expires after 48 hours and can only be used once.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setInvitationLink("");
+                setInvitationMessage("");
+              }}
+              className="text-blue-600 hover:text-blue-900"
+            >
+              <X size={17} />
+            </button>
+          </div>
+        </div>
+      )}
+
+
+
+
 
       {/* KPI CARDS */}
 
@@ -990,6 +1128,33 @@ export default function UsersPage() {
                         <button type="button" title="Edit user" onClick={() => void openUserModal(user.user_id, "edit")} className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700">
                           <Pencil size={15} />
                         </button>
+
+
+
+                          {!user.is_active && !user.is_locked && (
+                            <button
+                              type="button"
+                              title="Generate registration invitation"
+                              disabled={
+                                invitationLoadingId === user.user_id ||
+                                actionLoadingId === user.user_id
+                              }
+                              onClick={() => void handleGenerateInvitation(user)}
+                              className="rounded-lg border border-blue-200 bg-blue-50 p-2 text-blue-700 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                              {invitationLoadingId === user.user_id ? (
+                                <RefreshCw size={15} className="animate-spin" />
+                              ) : (
+                                <Mail size={15} />
+                              )}
+                            </button>
+                            )}
+
+
+
+
+
+
                         <button type="button" title={user.is_active ? "Deactivate user" : "Activate user"} disabled={actionLoadingId === user.user_id} onClick={() => void handleToggleStatus(user)} className="rounded-lg border border-slate-200 p-2 text-slate-500 transition hover:border-emerald-200 hover:bg-emerald-50 hover:text-emerald-700 disabled:opacity-40">
                           {actionLoadingId === user.user_id ? <RefreshCw size={15} className="animate-spin" /> : <Power size={15} />}
                         </button>
