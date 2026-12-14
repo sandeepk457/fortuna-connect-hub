@@ -113,6 +113,7 @@ export async function sendInvitationEmail(
 }
 
 
+
 function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, (char) => {
     const entities: Record<string, string> = {
