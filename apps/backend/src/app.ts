@@ -8,6 +8,8 @@ import { notFoundMiddleware, errorMiddleware } from "./middleware/error.middlewa
 
 const app = express();
 
+app.set("trust proxy", 1);
+
 app.disable("x-powered-by");
 
 app.use(securityMiddleware);
