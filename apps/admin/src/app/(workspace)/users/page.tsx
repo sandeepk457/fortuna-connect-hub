@@ -816,6 +816,7 @@ async function handleCopyInvitationLink() {
                 This invitation expires after 48 hours and can only be used once.
               </p>
             </div>
+            
 
             <button
               type="button"
