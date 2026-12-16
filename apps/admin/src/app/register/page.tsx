@@ -1,84 +1,141 @@
+
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
   Eye,
   EyeOff,
-  UserRound,
-  Mail,
   LockKeyhole,
-  Building2,
+  Mail,
+  UserRound,
   CheckCircle2,
 } from "lucide-react";
 
+type Invitation = {
+  fullName?: string;
+  username?: string;
+  email?: string;
+  role?: string;
+  expiresAt?: string;
+};
+
 export default function RegisterPage() {
-  const [fullName, setFullName] = useState("");
-  const [username, setUsername] = useState("");
-  const [email, setEmail] = useState("");
-  const [company, setCompany] = useState("");
+  const [token, setToken] = useState("");
+  const [invitation, setInvitation] = useState<Invitation | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [busy, setBusy] = useState(false);
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+
+  useEffect(() => {
+    const invitationToken = new URLSearchParams(
+      window.location.search
+    ).get("token");
+
+    if (!invitationToken) {
+      setError("Invitation token is missing. Please use the link from your invitation email.");
+      setLoading(false);
+      return;
+    }
+
+    setToken(invitationToken);
+
+    async function validateInvitation() {
+      try {
+        const response = await fetch(
+          `/api/backend/auth/invitations/validate/${encodeURIComponent(invitationToken!)}`,
+          { method: "GET", cache: "no-store" }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || result.success === false) {
+          throw new Error(
+            result.message || result.error || "This invitation is invalid or has expired."
+          );
+        }
+
+        const data = result.data ?? result;
+        const user = data.user ?? data;
+
+        if (!user.email) {
+          throw new Error("Invitation details could not be loaded.");
+        }
+
+        setInvitation({
+          fullName: user.fullName ?? user.full_name ?? user.name,
+          username: user.username,
+          email: user.email,
+          role: user.role,
+          expiresAt: data.expiresAt ?? data.expires_at,
+        });
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to validate your invitation."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    validateInvitation();
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
     setSuccess("");
 
+    if (!token || !invitation) {
+      setError("A valid invitation is required.");
+      return;
+    }
+
+    if (password.length < 8 || password.length > 72) {
+      setError("Password must contain between 8 and 72 characters.");
+      return;
+    }
+
     if (password !== confirmPassword) {
       setError("Passwords do not match.");
-      return;
-    }
-
-    if (password.length < 8) {
-      setError("Password must be at least 8 characters long.");
-      return;
-    }
-
-    if (!acceptedTerms) {
-      setError("Please accept the terms to continue.");
       return;
     }
 
     setBusy(true);
 
     try {
-      // Registration API will be connected in the next development phase.
-      const response = await fetch("/api/auth/register", {
+      const response = await fetch("/api/backend/auth/register", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          fullName,
-          username,
-          email,
-          company,
-          password,
-        }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, password }),
       });
 
-      const result = await response.json().catch(() => ({}));
+      const result = await response.json();
 
-      if (!response.ok) {
+      if (!response.ok || result.success === false) {
         throw new Error(
-          result.error || "Registration failed. Please try again."
+          result.message || result.error || "Account activation failed."
         );
       }
 
-      setSuccess("Your account has been created successfully.");
+      setSuccess("Your password has been created and your account is active. Redirecting to login...");
+
+      window.setTimeout(() => {
+        window.location.href = "/login";
+      }, 1800);
     } catch (err) {
       setError(
         err instanceof Error
           ? err.message
-          : "Registration service is currently unavailable."
+          : "Registration service is unavailable."
       );
     } finally {
       setBusy(false);
@@ -87,14 +144,12 @@ export default function RegisterPage() {
 
   return (
     <main className="fch-register-root">
-      {/* Background */}
       <div className="fch-bg-grid" />
       <div className="fch-glow fch-glow-red" />
       <div className="fch-glow fch-glow-blue" />
       <div className="fch-noise" />
 
       <div className="fch-register-layout">
-        {/* Branding */}
         <section className="fch-register-brand">
           <div className="fch-register-brand-content">
             <div className="fch-register-brand-top">
@@ -104,7 +159,6 @@ export default function RegisterPage() {
                   alt="Fortuna Global Supply Chain Systems"
                 />
               </div>
-
               <span className="fch-register-platform-label">
                 <span className="fch-status-dot" />
                 DIGITAL BUSINESS PLATFORM
@@ -114,19 +168,16 @@ export default function RegisterPage() {
             <div className="fch-register-hero">
               <span className="fch-register-eyebrow">
                 <UserRound size={15} />
-                WORKSPACE REGISTRATION
+                WORKSPACE INVITATION
               </span>
-
               <h1>
-                Join your
+                Activate your
                 <br />
-                business <span>ecosystem.</span>
+                business <span>account.</span>
               </h1>
-
               <p>
-                Create your Connect Hub account and access a unified workspace
-                for connected business operations, products, pricing and
-                promotions.
+                Create your secure password to access your
+                Fortuna Connect Hub workspace.
               </p>
             </div>
 
@@ -136,18 +187,17 @@ export default function RegisterPage() {
                   <CheckCircle2 size={19} />
                 </div>
                 <div>
-                  <strong>Centralised Workspace</strong>
-                  <span>One platform for connected operations</span>
+                  <strong>Secure Account Activation</strong>
+                  <span>Invitation-based registration</span>
                 </div>
               </div>
-
               <div className="fch-register-benefit">
                 <div className="fch-register-benefit-icon blue">
                   <LockKeyhole size={19} />
                 </div>
                 <div>
-                  <strong>Secure Account Access</strong>
-                  <span>Protected workspace authentication</span>
+                  <strong>Protected Workspace</strong>
+                  <span>Individual user authentication</span>
                 </div>
               </div>
             </div>
@@ -158,10 +208,9 @@ export default function RegisterPage() {
           </footer>
         </section>
 
-        {/* Registration form */}
         <section className="fch-register-form-section">
           <div className="fch-register-topbar">
-            <span>ACCOUNT SETUP</span>
+            <span>ACCOUNT ACTIVATION</span>
             <div className="fch-demo-badge">
               <span />
               SECURE REGISTRATION
@@ -171,186 +220,129 @@ export default function RegisterPage() {
           <div className="fch-register-form-area">
             <div className="fch-register-card">
               <div className="fch-register-heading">
-                <h2>Create your account</h2>
-                <p>Enter your details to set up your workspace account.</p>
+                <h2>Create your password</h2>
+                <p>Verify your invitation and activate your account.</p>
               </div>
 
-              <form className="fch-register-form" onSubmit={handleSubmit}>
-                {/* Full name */}
-                <div className="fch-register-field">
-                  <label htmlFor="fullName">Full name</label>
-                  <div className="fch-register-input-wrap">
-                    <UserRound size={19} className="fch-register-input-icon" />
-                    <input
-                      id="fullName"
-                      type="text"
-                      placeholder="Enter your full name"
-                      value={fullName}
-                      onChange={(e) => setFullName(e.target.value)}
-                      autoComplete="name"
-                      required
-                    />
+              {loading ? (
+                <p>Validating your invitation...</p>
+              ) : invitation ? (
+                <>
+                  <div className="fch-register-field">
+                    <label>Invited user</label>
+                    <div className="fch-register-input-wrap">
+                      <UserRound size={19} className="fch-register-input-icon" />
+                      <input
+                        value={invitation.fullName || invitation.username || ""}
+                        readOnly
+                      />
+                    </div>
                   </div>
-                </div>
 
-                {/* Username */}
-                <div className="fch-register-field">
-                  <label htmlFor="username">Username</label>
-                  <div className="fch-register-input-wrap">
-                    <UserRound size={19} className="fch-register-input-icon" />
-                    <input
-                      id="username"
-                      type="text"
-                      placeholder="Choose a username"
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      autoComplete="username"
-                      minLength={3}
-                      required
-                    />
+                  <div className="fch-register-field">
+                    <label>Business email</label>
+                    <div className="fch-register-input-wrap">
+                      <Mail size={19} className="fch-register-input-icon" />
+                      <input value={invitation.email || ""} readOnly />
+                    </div>
                   </div>
-                </div>
 
-                {/* Business email */}
-                <div className="fch-register-field">
-                  <label htmlFor="registerEmail">Business email</label>
-                  <div className="fch-register-input-wrap">
-                    <Mail size={19} className="fch-register-input-icon" />
-                    <input
-                      id="registerEmail"
-                      type="email"
-                      placeholder="name@company.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      autoComplete="email"
-                      required
-                    />
-                  </div>
-                </div>
+                  {invitation.role && (
+                    <div className="fch-register-field">
+                      <label>Assigned role</label>
+                      <div className="fch-register-input-wrap">
+                        <input value={invitation.role.replaceAll("_", " ")} readOnly />
+                      </div>
+                    </div>
+                  )}
 
-                {/* Company */}
-                <div className="fch-register-field">
-                  <label htmlFor="company">Company / Organisation</label>
-                  <div className="fch-register-input-wrap">
-                    <Building2
-                      size={19}
-                      className="fch-register-input-icon"
-                    />
-                    <input
-                      id="company"
-                      type="text"
-                      placeholder="Company name"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      autoComplete="organization"
-                    />
-                  </div>
-                </div>
+                  <form className="fch-register-form" onSubmit={handleSubmit}>
+                    <div className="fch-register-field">
+                      <label htmlFor="registerPassword">Create password</label>
+                      <div className="fch-register-input-wrap">
+                        <LockKeyhole size={19} className="fch-register-input-icon" />
+                        <input
+                          id="registerPassword"
+                          type={showPassword ? "text" : "password"}
+                          placeholder="Enter your password"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          minLength={8}
+                          maxLength={72}
+                          autoComplete="new-password"
+                          required
+                        />
+                        <button
+                          type="button"
+                          className="fch-register-password-toggle"
+                          onClick={() => setShowPassword(!showPassword)}
+                          aria-label="Toggle password visibility"
+                        >
+                          {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                        </button>
+                      </div>
+                    </div>
 
-                {/* Password */}
-                <div className="fch-register-field">
-                  <label htmlFor="registerPassword">Password</label>
-                  <div className="fch-register-input-wrap">
-                    <LockKeyhole
-                      size={19}
-                      className="fch-register-input-icon"
-                    />
-                    <input
-                      id="registerPassword"
-                      type={showPassword ? "text" : "password"}
-                      placeholder="Create a password"
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      autoComplete="new-password"
-                      minLength={8}
-                      required
-                    />
+                    <div className="fch-register-field">
+                      <label htmlFor="confirmPassword">Confirm password</label>
+                      <div className="fch-register-input-wrap">
+                        <LockKeyhole size={19} className="fch-register-input-icon" />
+                        <input
+                          id="confirmPassword"
+                          type={showConfirmPassword ? "text" : "password"}
+                          placeholder="Confirm your password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          autoComplete="new-password"
+                          required
+                        />
+                        <button
+                          type="button"
+                          className="fch-register-password-toggle"
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                          aria-label="Toggle confirmation visibility"
+                        >
+                          {showConfirmPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                        </button>
+                      </div>
+                    </div>
+
+                    {error && (
+                      <div className="fch-register-error" role="alert">
+                        {error}
+                      </div>
+                    )}
+
+                    {success && (
+                      <div className="fch-register-success" role="status">
+                        {success}
+                      </div>
+                    )}
+
                     <button
-                      type="button"
-                      className="fch-register-password-toggle"
-                      onClick={() => setShowPassword(!showPassword)}
-                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      type="submit"
+                      className="fch-register-submit"
+                      disabled={busy}
                     >
-                      {showPassword ? <EyeOff size={19} /> : <Eye size={19} />}
+                      <span>{busy ? "Activating account..." : "Create password & activate"}</span>
+                      {!busy && <ArrowRight size={18} />}
                     </button>
-                  </div>
+                  </form>
+                </>
+              ) : (
+                <div className="fch-register-error" role="alert">
+                  {error || "This invitation is not valid."}
                 </div>
+              )}
 
-                {/* Confirm password */}
-                <div className="fch-register-field">
-                  <label htmlFor="confirmPassword">Confirm password</label>
-                  <div className="fch-register-input-wrap">
-                    <LockKeyhole
-                      size={19}
-                      className="fch-register-input-icon"
-                    />
-                    <input
-                      id="confirmPassword"
-                      type={showConfirmPassword ? "text" : "password"}
-                      placeholder="Re-enter your password"
-                      value={confirmPassword}
-                      onChange={(e) => setConfirmPassword(e.target.value)}
-                      autoComplete="new-password"
-                      required
-                    />
-                    <button
-                      type="button"
-                      className="fch-register-password-toggle"
-                      onClick={() =>
-                        setShowConfirmPassword(!showConfirmPassword)
-                      }
-                      aria-label={
-                        showConfirmPassword ? "Hide password" : "Show password"
-                      }
-                    >
-                      {showConfirmPassword ? (
-                        <EyeOff size={19} />
-                      ) : (
-                        <Eye size={19} />
-                      )}
-                    </button>
-                  </div>
+              {!invitation && error && (
+                <div className="fch-register-signin">
+                  Need a new invitation? Contact your administrator.
                 </div>
-
-                {/* Terms */}
-                <label className="fch-register-terms">
-                  <input
-                    type="checkbox"
-                    checked={acceptedTerms}
-                    onChange={(e) => setAcceptedTerms(e.target.checked)}
-                  />
-                  <span>
-                    I agree to the platform terms and account usage policies.
-                  </span>
-                </label>
-
-                {/* Messages */}
-                {error && (
-                  <div className="fch-register-error" role="alert">
-                    {error}
-                  </div>
-                )}
-
-                {success && (
-                  <div className="fch-register-success" role="status">
-                    {success}
-                  </div>
-                )}
-
-                {/* Submit */}
-                <button
-                  type="submit"
-                  className="fch-register-submit"
-                  disabled={busy}
-                >
-                  <span>{busy ? "Creating account..." : "Create account"}</span>
-                  {!busy && <ArrowRight size={18} />}
-                </button>
-              </form>
+              )}
 
               <div className="fch-register-signin">
-                Already have an account?
-                <Link href="/login">Sign in</Link>
+                Already have an account? <Link href="/login">Sign in</Link>
               </div>
             </div>
           </div>

@@ -14,7 +14,13 @@ export interface SendInvitationEmailInput {
   expiresInHours: number;
 }
 
-// Local development: Gmail SMTP
+export interface SendPasswordResetEmailInput {
+  email: string;
+  fullName: string;
+  resetLink: string;
+  expiresInMinutes: number;
+}
+
 const transporter =
   env.NODE_ENV !== "production"
     ? nodemailer.createTransport({
@@ -52,32 +58,18 @@ function buildInvitationHtml(data: SendInvitationEmailInput): string {
   return `
     <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;">
       <h2 style="color:#C8102E;">Welcome to Fortuna Connect Hub</h2>
-
       <p>Hello ${safeName},</p>
-
-      <p>
-        Your account has been created by the Fortuna administrator.
-        Please use the button below to set your password and activate your account.
-      </p>
-
+      <p>Your account has been created by the Fortuna administrator.
+      Please use the button below to set your password and activate your account.</p>
       <p style="margin:30px 0;">
         <a href="${safeLink}"
           style="background:#C8102E;color:#ffffff;padding:13px 24px;text-decoration:none;border-radius:6px;font-weight:bold;">
           Set Your Password
         </a>
       </p>
-
-      <p>
-        This invitation expires in ${data.expiresInHours} hours
-        and can only be used once.
-      </p>
-
-      <p>
-        If you were not expecting this invitation, please ignore this email.
-      </p>
-
+      <p>This invitation expires in ${data.expiresInHours} hours and can only be used once.</p>
+      <p>If you were not expecting this invitation, please ignore this email.</p>
       <hr style="border:none;border-top:1px solid #e5e7eb;margin:25px 0;" />
-
       <p style="font-size:12px;color:#6b7280;">
         Fortuna Global Supply Chain Systems Private Limited
       </p>
@@ -85,18 +77,43 @@ function buildInvitationHtml(data: SendInvitationEmailInput): string {
   `;
 }
 
-export async function sendInvitationEmail(
-  data: SendInvitationEmailInput
-) {
-  const html = buildInvitationHtml(data);
+function buildPasswordResetHtml(data: SendPasswordResetEmailInput): string {
+  const safeName = escapeHtml(data.fullName);
+  const safeLink = escapeHtml(data.resetLink);
 
-  // PRODUCTION: Resend HTTPS API
+  return `
+    <div style="font-family:Arial,sans-serif;max-width:600px;margin:auto;color:#1f2937;">
+      <h2 style="color:#C8102E;">Reset Your Password</h2>
+      <p>Hello ${safeName},</p>
+      <p>We received a request to reset your Fortuna Connect Hub password.</p>
+      <p style="margin:30px 0;">
+        <a href="${safeLink}"
+          style="background:#C8102E;color:#ffffff;padding:13px 24px;text-decoration:none;border-radius:6px;font-weight:bold;">
+          Reset Password
+        </a>
+      </p>
+      <p>This link expires in ${data.expiresInMinutes} minutes and can only be used once.</p>
+      <p>If you did not request a password reset, you can safely ignore this email. Your password will remain unchanged.</p>
+      <hr style="border:none;border-top:1px solid #e5e7eb;margin:25px 0;" />
+      <p style="font-size:12px;color:#6b7280;">
+        Fortuna Global Supply Chain Systems Private Limited
+      </p>
+    </div>
+  `;
+}
+
+async function sendEmail(data: {
+  email: string;
+  subject: string;
+  html: string;
+  purpose: "invitation" | "password reset";
+}) {
   if (env.NODE_ENV === "production") {
     if (!RESEND_API_KEY) {
       throw new Error("RESEND_API_KEY is not configured.");
     }
 
-    console.log("[MAIL] Sending invitation through Resend", {
+    console.log(`[MAIL] Sending ${data.purpose} through Resend`, {
       recipient: data.email,
       timestamp: new Date().toISOString(),
     });
@@ -111,8 +128,8 @@ export async function sendInvitationEmail(
         body: JSON.stringify({
           from: FROM_EMAIL,
           to: [data.email],
-          subject: "Your Fortuna Connect Hub Account Invitation",
-          html,
+          subject: data.subject,
+          html: data.html,
         }),
       });
 
@@ -126,7 +143,7 @@ export async function sendInvitationEmail(
         );
       }
 
-      console.log("[MAIL] Invitation accepted by Resend", {
+      console.log(`[MAIL] ${data.purpose} accepted by Resend`, {
         emailId: result.id,
         recipient: data.email,
         timestamp: new Date().toISOString(),
@@ -134,7 +151,7 @@ export async function sendInvitationEmail(
 
       return result;
     } catch (error: any) {
-      console.error("[MAIL] Resend invitation failed", {
+      console.error(`[MAIL] Resend ${data.purpose} failed`, {
         recipient: data.email,
         message: error?.message,
         timestamp: new Date().toISOString(),
@@ -144,7 +161,6 @@ export async function sendInvitationEmail(
     }
   }
 
-  // LOCAL DEVELOPMENT: Gmail SMTP
   if (!transporter) {
     throw new Error("Local Gmail SMTP transporter is not configured.");
   }
@@ -153,7 +169,7 @@ export async function sendInvitationEmail(
     throw new Error("MAIL_USER or MAIL_PASS is not configured.");
   }
 
-  console.log("[MAIL] Sending invitation through local Gmail SMTP", {
+  console.log(`[MAIL] Sending ${data.purpose} through Gmail SMTP`, {
     recipient: data.email,
     timestamp: new Date().toISOString(),
   });
@@ -162,11 +178,11 @@ export async function sendInvitationEmail(
     const result = await transporter.sendMail({
       from: env.MAIL_USER,
       to: data.email,
-      subject: "Your Fortuna Connect Hub Account Invitation",
-      html,
+      subject: data.subject,
+      html: data.html,
     });
 
-    console.log("[MAIL] Invitation sent through Gmail SMTP", {
+    console.log(`[MAIL] ${data.purpose} sent through Gmail SMTP`, {
       messageId: result.messageId,
       recipient: data.email,
       timestamp: new Date().toISOString(),
@@ -174,7 +190,7 @@ export async function sendInvitationEmail(
 
     return result;
   } catch (error: any) {
-    console.error("[MAIL] Gmail SMTP invitation failed", {
+    console.error(`[MAIL] Gmail SMTP ${data.purpose} failed`, {
       recipient: data.email,
       message: error?.message,
       timestamp: new Date().toISOString(),
@@ -184,8 +200,27 @@ export async function sendInvitationEmail(
   }
 }
 
+export async function sendInvitationEmail(data: SendInvitationEmailInput) {
+  return sendEmail({
+    email: data.email,
+    subject: "Your Fortuna Connect Hub Account Invitation",
+    html: buildInvitationHtml(data),
+    purpose: "invitation",
+  });
+}
+
+export async function sendPasswordResetEmail(
+  data: SendPasswordResetEmailInput
+) {
+  return sendEmail({
+    email: data.email,
+    subject: "Reset Your Fortuna Connect Hub Password",
+    html: buildPasswordResetHtml(data),
+    purpose: "password reset",
+  });
+}
+
 export async function verifyEmailConnection() {
-  // Production: Verify Resend API credentials and connectivity
   if (env.NODE_ENV === "production") {
     if (!RESEND_API_KEY) {
       throw new Error("RESEND_API_KEY is not configured.");
@@ -206,7 +241,6 @@ export async function verifyEmailConnection() {
     return true;
   }
 
-  // Local: Verify Gmail SMTP
   if (!transporter) {
     throw new Error("Gmail SMTP transporter is not configured.");
   }

@@ -52,7 +52,7 @@ export default function LoginForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: "same-origin",
+        credentials: "include",
         body: JSON.stringify({
           email: email.trim().toLowerCase(),
           password,
@@ -139,7 +139,7 @@ export default function LoginForm() {
         headers: {
           "Content-Type": "application/json",
         },
-        credentials: "same-origin",
+        credentials: "include",
         body: JSON.stringify({
           email: registerEmail.trim().toLowerCase(),
           password: registerPassword,

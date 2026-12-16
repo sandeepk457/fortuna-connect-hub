@@ -14,6 +14,64 @@ import {
   AlertCircle,
 } from "lucide-react";
 
+
+type PasswordInputProps = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  visible: boolean;
+  toggleVisible: () => void;
+  placeholder: string;
+};
+
+function PasswordInput({
+  label,
+  value,
+  onChange,
+  visible,
+  toggleVisible,
+  placeholder,
+}: PasswordInputProps) {
+  return (
+    <div className="space-y-2">
+      <label className="block text-sm font-medium text-slate-700">
+        {label}
+      </label>
+
+      <div className="relative">
+        <LockKeyhole className="absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
+
+        <input
+          type={visible ? "text" : "password"}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          autoComplete="new-password"
+          required
+          maxLength={200}
+          className="w-full rounded-xl border border-slate-200 bg-white/80 py-3.5 pl-12 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-[#005F99] focus:ring-4 focus:ring-[#005F99]/10"
+        />
+
+        <button
+          type="button"
+          onClick={toggleVisible}
+          aria-label={visible ? "Hide password" : "Show password"}
+          className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+        >
+          {visible ? (
+            <EyeOff className="h-[18px] w-[18px]" />
+          ) : (
+            <Eye className="h-[18px] w-[18px]" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+
+
+
 export default function ChangePasswordPage() {
   const router = useRouter();
 
@@ -118,57 +176,7 @@ export default function ChangePasswordPage() {
     }
   }
 
-  function PasswordInput({
-    label,
-    value,
-    onChange,
-    visible,
-    toggleVisible,
-    placeholder,
-  }: {
-    label: string;
-    value: string;
-    onChange: (value: string) => void;
-    visible: boolean;
-    toggleVisible: () => void;
-    placeholder: string;
-  }) {
-    return (
-      <div className="space-y-2">
-        <label className="block text-sm font-medium text-slate-700">
-          {label}
-        </label>
-
-        <div className="relative">
-          <LockKeyhole className="absolute left-4 top-1/2 h-[18px] w-[18px] -translate-y-1/2 text-slate-400" />
-
-          <input
-            type={visible ? "text" : "password"}
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-            autoComplete="new-password"
-            required
-            maxLength={200}
-            className="w-full rounded-xl border border-slate-200 bg-white/80 py-3.5 pl-12 pr-12 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 focus:border-[#005F99] focus:ring-4 focus:ring-[#005F99]/10"
-          />
-
-          <button
-            type="button"
-            onClick={toggleVisible}
-            aria-label={visible ? "Hide password" : "Show password"}
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-          >
-            {visible ? (
-              <EyeOff className="h-[18px] w-[18px]" />
-            ) : (
-              <Eye className="h-[18px] w-[18px]" />
-            )}
-          </button>
-        </div>
-      </div>
-  );
-  }
+ 
 
   return (
     <main className="change-password-page relative isolate flex min-h-screen min-h-dvh w-full flex-col items-center justify-start bg-[#0B1E33] px-4 py-5 sm:py-8">

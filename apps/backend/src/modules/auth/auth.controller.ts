@@ -93,14 +93,81 @@ export const authController = {
     });
   },
 
-    // ADMIN: Verify Gmail SMTP connection.
+  // PUBLIC: Request password reset email.
+  async forgotPassword(req: Request, res: Response) {
+    const { email } = req.body;
+
+    if (typeof email !== "string" || !email.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid email address is required.",
+      });
+    }
+
+    const result = await authService.requestPasswordReset(email);
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
+    });
+  },
+
+  // PUBLIC: Validate password reset token.
+  async validatePasswordReset(req: Request, res: Response) {
+    const token = req.params.token;
+
+    if (typeof token !== "string" || !token.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: "A valid password reset token is required.",
+      });
+    }
+
+    const result = await authService.validatePasswordReset(token);
+
+    return res.status(200).json({
+      success: true,
+      message: "Password reset link is valid.",
+      data: result,
+    });
+  },
+
+  // PUBLIC: Complete password reset.
+  async resetPassword(req: Request, res: Response) {
+    const { token, password } = req.body;
+
+    if (
+      typeof token !== "string" ||
+      typeof password !== "string"
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Reset token and new password are required.",
+      });
+    }
+
+    const result = await authService.completePasswordReset({
+      token,
+      password,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: result.message,
+      data: {
+        userId: result.userId,
+        username: result.username,
+      },
+    });
+  },
+
+  // ADMIN: Verify email connection.
   async testEmailConnection(req: Request, res: Response) {
     await verifyEmailConnection();
 
     return res.status(200).json({
       success: true,
-      message: "Gmail SMTP connection verified successfully.",
+      message: "Email connection verified successfully.",
     });
   },
-
 };

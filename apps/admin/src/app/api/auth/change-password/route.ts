@@ -65,13 +65,31 @@ export async function POST(request: NextRequest) {
 
     // Validate session cookie
     const token = request.cookies.get(SESSION_COOKIE)?.value;
+    console.log("[CHANGE PASSWORD AUTH]", {
+  cookieName: SESSION_COOKIE,
+  cookiePresent: Boolean(token),
+  requestUrl: request.url,
+  host: request.headers.get("host"),
+  forwardedHost: request.headers.get("x-forwarded-host"),
+  forwardedProto: request.headers.get("x-forwarded-proto"),
+  origin: request.headers.get("origin"),
+});
+
 
     if (!token) {
-      return NextResponse.json(
-        { error: "Authentication required. Please sign in again." },
-        { status: 401 }
-      );
-    }
+  return NextResponse.json(
+    {
+      error: "Authentication required. Please sign in again.",
+      diagnostic: {
+        cookieName: SESSION_COOKIE,
+        cookiePresent: false,
+        requestHost: request.headers.get("host"),
+        origin: request.headers.get("origin"),
+      },
+    },
+    { status: 401 }
+  );
+}
 
     const sessionResult = await query<{
       session_id: string;

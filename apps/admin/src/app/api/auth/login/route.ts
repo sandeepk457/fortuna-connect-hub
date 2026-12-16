@@ -236,9 +236,25 @@ export async function POST(request: NextRequest) {
       },
     });
 
+
+    console.log("[LOGIN SESSION COOKIE]", {
+  cookieName: SESSION_COOKIE,
+  nodeEnv: process.env.NODE_ENV,
+  secure:
+    request.nextUrl.protocol === "https:" ||
+    request.headers.get("x-forwarded-proto")
+      ?.split(",")[0]
+      ?.trim() === "https",
+});
+
     response.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
+      secure:
+  request.nextUrl.protocol === "https:" ||
+  request.headers
+    .get("x-forwarded-proto")
+    ?.split(",")[0]
+    ?.trim() === "https",
       sameSite: "lax",
       path: "/",
       expires: expiresAt,

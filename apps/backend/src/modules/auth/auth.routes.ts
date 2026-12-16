@@ -27,8 +27,25 @@ authRoutes.post(
   asyncHandler(authController.register)
 );
 
+// PUBLIC: Request password reset email.
+authRoutes.post(
+  "/forgot-password",
+  asyncHandler(authController.forgotPassword)
+);
 
-// ADMIN: Test Gmail SMTP connection.
+// PUBLIC: Validate password reset token.
+authRoutes.get(
+  "/reset-password/validate/:token",
+  asyncHandler(authController.validatePasswordReset)
+);
+
+// PUBLIC: Complete password reset.
+authRoutes.post(
+  "/reset-password",
+  asyncHandler(authController.resetPassword)
+);
+
+// ADMIN: Test email connection.
 authRoutes.get(
   "/test-email",
   authMiddleware,

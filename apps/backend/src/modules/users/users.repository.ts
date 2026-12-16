@@ -128,17 +128,33 @@ export const usersRepository = {
   },
 
   // Check duplicate email
+   
+  // Find user by email (used for duplicate checks and password recovery)
   async findByEmail(email: string) {
-    const result = await pool.query(
-      `SELECT user_id
+    const result = await pool.query<{
+      user_id: string;
+      username: string;
+      email: string;
+      full_name: string | null;
+      is_active: boolean;
+      is_locked: boolean;
+    }>(
+      `SELECT
+         user_id,
+         username,
+         email,
+         full_name,
+         is_active,
+         is_locked
        FROM connecthub_users
-       WHERE LOWER(email) = LOWER($1)
+       WHERE LOWER(TRIM(email)) = LOWER(TRIM($1))
        LIMIT 1`,
       [email]
     );
 
     return result.rows[0] ?? null;
   },
+
 
   // Check duplicate username
   async findByUsername(username: string) {
