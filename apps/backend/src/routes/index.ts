@@ -6,8 +6,7 @@ import { checkDatabaseConnection } from "../config/database.js";
 
 import usersRoutes from "../modules/users/users.routes.js";
 import { authRoutes } from "../modules/auth/auth.routes.js";
-import productsRoutes from "../modules/catalog/products/products.routes.js";
-import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
+
 import tenantsRoutes from "../modules/tenants/tenants.routes.js";
 
 const router = Router();
@@ -65,11 +64,6 @@ router.use("/auth", authRoutes);
 // Users module
 router.use("/users", usersRoutes);
 
-// Product Master module
-router.use("/products", productsRoutes);
-
-// Categories module
-router.use("/categories", categoriesRoutes);
 
 // --------------------------------------------------
 // TENANT MASTER DEBUG ROUTE
@@ -117,18 +111,7 @@ console.log(
 
 console.log("==========================================");
 
-console.log("========== CATEGORY ROUTER DEBUG ==========");
-console.log("CATEGORIES ROUTER TYPE:", typeof categoriesRoutes);
 
-console.log(
-  (categoriesRoutes as any).stack?.map((layer: any) => ({
-    path: layer.route?.path,
-    methods: layer.route?.methods,
-    name: layer.name,
-  }))
-);
-
-console.log("============================================");
 
 console.log("========== USERS ROUTER DEBUG ==========");
 console.log("USERS ROUTER TYPE:", typeof usersRoutes);
@@ -143,7 +126,7 @@ console.log(
 
 console.log("========================================");
 
-console.log("✅ PRODUCT MASTER ROUTES REGISTERED");
+
 console.log("✅ TENANT MASTER ROUTES REGISTERED");
 
 export default router;
