@@ -8,7 +8,7 @@ import usersRoutes from "../modules/users/users.routes.js";
 import { authRoutes } from "../modules/auth/auth.routes.js";
 
 import tenantsRoutes from "../modules/tenants/tenants.routes.js";
-
+import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -128,5 +128,13 @@ console.log("========================================");
 
 
 console.log("✅ TENANT MASTER ROUTES REGISTERED");
+
+
+// Category Master
+router.use("/categories", categoriesRoutes);
+
+console.log("✅ CATEGORY MASTER ROUTES REGISTERED");
+
+
 
 export default router;
