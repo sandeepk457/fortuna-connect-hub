@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -21,6 +21,7 @@ type Product = {
   sku: string;
   name: string;
   category: string;
+  category_id: string;
   brand: string;
   barcode: string;
   selling_price: number;
@@ -29,87 +30,17 @@ type Product = {
   track_serial: boolean;
 };
 
-/*
- * UI DEMO MODE
- * true  = display static sample products
- * false = load products from /api/products
- */
-const USE_SAMPLE_DATA = true;
+type CategoryOption = {
+  id: string;
+  name: string;
+};
 
-const SAMPLE_PRODUCTS: Product[] = [
-  {
-    id: "1",
-    sku: "PEP-500ML",
-    name: "Pepsi 500 ML",
-    category: "Beverages",
-    brand: "Pepsi",
-    barcode: "8901234567012",
-    selling_price: 40,
-    tax_rate: 18,
-    status: "Active",
-    track_serial: false,
-  },
-  {
-    id: "2",
-    sku: "PEP-750ML",
-    name: "Pepsi 750 ML",
-    category: "Beverages",
-    brand: "Pepsi",
-    barcode: "8901234567013",
-    selling_price: 50,
-    tax_rate: 18,
-    status: "Active",
-    track_serial: false,
-  },
-  {
-    id: "3",
-    sku: "7UP-500ML",
-    name: "7UP 500 ML",
-    category: "Beverages",
-    brand: "7UP",
-    barcode: "8901234567014",
-    selling_price: 40,
-    tax_rate: 18,
-    status: "Active",
-    track_serial: false,
-  },
-  {
-    id: "4",
-    sku: "MIR-250ML",
-    name: "Mirinda 250 ML",
-    category: "Beverages",
-    brand: "Mirinda",
-    barcode: "8901234567015",
-    selling_price: 25,
-    tax_rate: 18,
-    status: "Inactive",
-    track_serial: false,
-  },
-  {
-    id: "5",
-    sku: "AQUA-1L",
-    name: "Aquafina 1 Litre",
-    category: "Water",
-    brand: "Aquafina",
-    barcode: "8901234567016",
-    selling_price: 20,
-    tax_rate: 12,
-    status: "Active",
-    track_serial: false,
-  },
-  {
-    id: "6",
-    sku: "LAYS-50G",
-    name: "Lay's Classic 50 G",
-    category: "Snacks",
-    brand: "Lay's",
-    barcode: "8901234567017",
-    selling_price: 20,
-    tax_rate: 12,
-    status: "Active",
-    track_serial: false,
-  },
-];
+type ProductStats = {
+  total_products: number;
+  active_products: number;
+  inactive_products: number;
+  draft_products: number;
+};
 
 const field =
   "h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#263746] outline-none focus:border-[#005F99] focus:ring-2 focus:ring-[#005F99]/10";
@@ -124,16 +55,22 @@ const money = (value: number) =>
   }).format(value || 0);
 
 function normalizeProduct(p: any, index: number): Product {
+  const categoryValue =
+    typeof p.category === "object" && p.category !== null
+      ? p.category.name
+      : p.category;
+
   return {
     id: String(p.id ?? p.product_id ?? index + 1),
     sku: String(p.sku ?? ""),
     name: String(p.name ?? p.product_name ?? ""),
-    category: String(p.category ?? p.category_name ?? ""),
+    category: String(categoryValue ?? p.category_name ?? ""),
+    category_id: String(p.category_id ?? p.categoryId ?? p.category?.id ?? ""),
     brand: String(p.brand ?? p.brand_name ?? ""),
     barcode: String(p.barcode ?? ""),
     selling_price: Number(p.selling_price ?? p.sellingPrice ?? 0),
     tax_rate: Number(p.tax_rate ?? p.taxRate ?? 0),
-    status: String(p.status ?? "Active"),
+    status: String(p.status ?? "draft").toLowerCase(),
     track_serial: Boolean(p.track_serial ?? p.trackSerial),
   };
 }
@@ -141,180 +78,220 @@ function normalizeProduct(p: any, index: number): Product {
 export default function ProductCataloguePage() {
   const router = useRouter();
 
-  const [products, setProducts] = useState<Product[]>(
-    USE_SAMPLE_DATA ? SAMPLE_PRODUCTS : []
-  );
-
-  const [loading, setLoading] = useState(!USE_SAMPLE_DATA);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [stats, setStats] = useState<ProductStats>({
+    total_products: 0,
+    active_products: 0,
+    inactive_products: 0,
+    draft_products: 0,
+  });
+  const [totalRecords, setTotalRecords] = useState(0);
+  const [totalPagesFromApi, setTotalPagesFromApi] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
   const [tab, setTab] = useState<Tab>("All Products");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  async function loadProducts() {
-    setLoading(true);
-    setError("");
+  // Load category master values for the category filter.
+  useEffect(() => {
+    const controller = new AbortController();
 
-    try {
-      const response = await fetch("/api/products", {
-        method: "GET",
-        cache: "no-store",
-        credentials: "same-origin",
-      });
+    async function loadCategories() {
+      try {
+        const response = await fetch("/api/backend/categories?limit=100&page=1", {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          throw new Error(result?.message || "Unable to load categories.");
+        }
 
-      const result = await response.json();
-
-      if (!response.ok) {
-        throw new Error(
-          result?.error ||
-            result?.message ||
-            "Unable to load product catalogue."
-        );
-      }
-
-      const apiProducts = Array.isArray(result)
-        ? result
-        : Array.isArray(result.products)
-          ? result.products
-          : Array.isArray(result.data)
-            ? result.data
-            : Array.isArray(result.items)
-              ? result.items
+        const payload = result?.data;
+        const categoryRows = Array.isArray(payload?.categories)
+          ? payload.categories
+          : Array.isArray(payload?.items)
+            ? payload.items
+            : Array.isArray(payload)
+              ? payload
               : [];
 
-      setProducts(apiProducts.map(normalizeProduct));
-    } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Unable to load product catalogue."
-      );
-    } finally {
-      setLoading(false);
+        setCategories(
+          categoryRows
+            .map((item: any) => ({
+              id: String(item.id ?? item.category_id ?? ""),
+              name: String(item.name ?? item.category_name ?? ""),
+            }))
+            .filter((item: CategoryOption) => item.id && item.name)
+        );
+      } catch (err) {
+        if (!(err instanceof Error && err.name === "AbortError")) {
+          // Product listing remains usable even if category filter fails.
+          console.error("Category filter load failed:", err);
+        }
+      }
     }
-  }
 
-  useEffect(() => {
-    if (!USE_SAMPLE_DATA) {
-      void loadProducts();
-    }
+    void loadCategories();
+    return () => controller.abort();
   }, []);
 
-  // --------------------------------------------------
-  // LIVE CATALOGUE COUNTS
-  // Both KPI cards and Quick Stats use these values.
-  // --------------------------------------------------
+  // Server-side search, filtering and pagination.
+  useEffect(() => {
+    const controller = new AbortController();
+    const debounce = window.setTimeout(async () => {
+      setLoading(true);
+      setError("");
 
-  const totalProducts = products.length;
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          limit: String(pageSize),
+        });
+        if (search.trim()) params.set("search", search.trim());
+        if (category) params.set("categoryId", category);
+        if (tab !== "All Products") params.set("status", tab.toLowerCase());
 
-  const activeProducts = products.filter(
-    (p) => p.status.toLowerCase() === "active"
-  ).length;
+        const response = await fetch(`/api/backend/products?${params.toString()}`, {
+          method: "GET",
+          cache: "no-store",
+          credentials: "same-origin",
+          signal: controller.signal,
+        });
+        const result = await response.json();
 
-  const inactiveProducts = products.filter(
-    (p) => p.status.toLowerCase() === "inactive"
-  ).length;
+        if (!response.ok || result?.success === false) {
+          throw new Error(
+            result?.message || result?.error || "Unable to load product catalogue."
+          );
+        }
 
-  const categories = useMemo(
-    () =>
-      [...new Set(products.map((p) => p.category.trim()).filter(Boolean))].sort(),
-    [products]
-  );
+        const payload = result?.data ?? result;
+        const rows = Array.isArray(payload?.products)
+          ? payload.products
+          : Array.isArray(payload?.items)
+            ? payload.items
+            : [];
+        const apiStats = payload?.stats ?? {};
+        const pagination = payload?.pagination ?? {};
 
+        setProducts(rows.map(normalizeProduct));
+        setStats({
+          total_products: Number(apiStats.total_products ?? pagination.total ?? rows.length),
+          active_products: Number(apiStats.active_products ?? 0),
+          inactive_products: Number(apiStats.inactive_products ?? 0),
+          draft_products: Number(apiStats.draft_products ?? 0),
+        });
+        setTotalRecords(Number(pagination.total ?? rows.length));
+        setTotalPagesFromApi(Number(pagination.totalPages ?? 0));
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+        setProducts([]);
+        setStats({
+          total_products: 0,
+          active_products: 0,
+          inactive_products: 0,
+          draft_products: 0,
+        });
+        setTotalRecords(0);
+        setTotalPagesFromApi(0);
+        setError(
+          err instanceof Error ? err.message : "Unable to load product catalogue."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    }, search.trim() ? 350 : 0);
+
+    return () => {
+      window.clearTimeout(debounce);
+      controller.abort();
+    };
+  }, [search, category, tab, page, pageSize, refreshKey]);
+
+  // KPI cards and Quick Stats use server-provided catalogue totals.
+  const totalProducts = stats.total_products;
+  const activeProducts = stats.active_products;
+  const inactiveProducts = stats.inactive_products;
   const categoryCount = categories.length;
 
-  // --------------------------------------------------
-  // FILTERED PRODUCT LIST
-  // --------------------------------------------------
-
-  const filteredProducts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-
-    return products.filter((product) => {
-      const matchesSearch =
-        !query ||
-        [
-          product.sku,
-          product.name,
-          product.brand,
-          product.category,
-          product.barcode,
-        ].some((value) => value.toLowerCase().includes(query));
-
-      const matchesCategory =
-        !category || product.category === category;
-
-      const matchesTab =
-        tab === "All Products" ||
-        product.status.toLowerCase() === tab.toLowerCase();
-
-      return matchesSearch && matchesCategory && matchesTab;
-    });
-  }, [products, search, category, tab]);
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filteredProducts.length / pageSize)
-  );
-
-  const currentPage = Math.min(page, totalPages);
-
-  const visibleProducts = filteredProducts.slice(
-    (currentPage - 1) * pageSize,
-    currentPage * pageSize
-  );
+  // The API already returns the requested page after applying filters.
+  const filteredProducts = products;
+  const visibleProducts = products;
+  const currentPage = page;
+  const totalPages = Math.max(1, totalPagesFromApi);
 
   // --------------------------------------------------
   // CSV EXPORT
   // --------------------------------------------------
 
-  function exportCsv() {
-    const headers = [
-      "SKU",
-      "Product Name",
-      "Category",
-      "Brand",
-      "Barcode",
-      "Selling Price",
-      "Tax Rate",
-      "Status",
-      "Serial Tracking",
-    ];
+  async function exportCsv() {
+    try {
+      const exportRows: Product[] = [];
+      const exportLimit = 100;
+      const firstParams = new URLSearchParams({ page: "1", limit: String(exportLimit) });
+      if (search.trim()) firstParams.set("search", search.trim());
+      if (category) firstParams.set("categoryId", category);
+      if (tab !== "All Products") firstParams.set("status", tab.toLowerCase());
 
-    const rows = filteredProducts.map((p) => [
-      p.sku,
-      p.name,
-      p.category,
-      p.brand,
-      p.barcode,
-      p.selling_price,
-      p.tax_rate,
-      p.status,
-      p.track_serial ? "Yes" : "No",
-    ]);
+      const firstResponse = await fetch(`/api/backend/products?${firstParams.toString()}`, {
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      const firstResult = await firstResponse.json();
+      if (!firstResponse.ok || firstResult?.success === false) {
+        throw new Error(firstResult?.message || "Unable to export products.");
+      }
 
-    const csv = [headers, ...rows]
-      .map((row) =>
-        row
-          .map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`)
-          .join(",")
-      )
-      .join("\r\n");
+      const firstPayload = firstResult?.data ?? firstResult;
+      const firstRows = Array.isArray(firstPayload?.products) ? firstPayload.products : [];
+      exportRows.push(...firstRows.map(normalizeProduct));
+      const pages = Number(firstPayload?.pagination?.totalPages ?? 1);
 
-    const blob = new Blob(["\uFEFF" + csv], {
-      type: "text/csv;charset=utf-8;",
-    });
+      for (let exportPage = 2; exportPage <= pages; exportPage += 1) {
+        const params = new URLSearchParams(firstParams);
+        params.set("page", String(exportPage));
+        const response = await fetch(`/api/backend/products?${params.toString()}`, {
+          cache: "no-store",
+          credentials: "same-origin",
+        });
+        const result = await response.json();
+        if (!response.ok || result?.success === false) {
+          throw new Error(result?.message || `Unable to export page ${exportPage}.`);
+        }
+        const payload = result?.data ?? result;
+        const rows = Array.isArray(payload?.products) ? payload.products : [];
+        exportRows.push(...rows.map(normalizeProduct));
+      }
 
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "fortuna-product-catalogue.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
+      const headers = [
+        "SKU", "Product Name", "Category", "Brand", "Barcode",
+        "Selling Price", "Tax Rate", "Status", "Serial Tracking",
+      ];
+      const rows = exportRows.map((p) => [
+        p.sku, p.name, p.category, p.brand, p.barcode,
+        p.selling_price, p.tax_rate, p.status, p.track_serial ? "Yes" : "No",
+      ]);
+      const csv = [headers, ...rows]
+        .map((row) => row.map((value) => `"${String(value ?? "").replace(/"/g, '""')}"`).join(","))
+        .join("\r\n");
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "fortuna-product-catalogue.csv";
+      link.click();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to export product catalogue.");
+    }
   }
 
   function resetFilters() {
@@ -356,7 +333,7 @@ const kpis = [
   {
     title: "Categories Used",
     value: categoryCount,
-    description: "Unique categories",
+    description: "Available categories",
     icon: Tag,
     background: "bg-[#087BAA]",
     iconBackground: "bg-white/15",
@@ -395,11 +372,7 @@ const kpis = [
           <button
             type="button"
             onClick={() => {
-              if (USE_SAMPLE_DATA) {
-                setProducts(SAMPLE_PRODUCTS);
-              } else {
-                void loadProducts();
-              }
+              setRefreshKey((current) => current + 1);
             }}
             disabled={loading}
             className="inline-flex h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#34495A] shadow-sm transition hover:border-[#005F99] hover:bg-[#F1F8FC] hover:text-[#005F99] disabled:opacity-50"
@@ -524,7 +497,7 @@ const kpis = [
             </div>
 
             <span className="text-[11px] font-medium text-[#71808D]">
-              {filteredProducts.length} records found
+              {totalRecords} records found
             </span>
           </div>
 
@@ -593,8 +566,8 @@ const kpis = [
               <option value="">All Categories</option>
 
               {categories.map((item) => (
-                <option key={item} value={item}>
-                  {item}
+                <option key={item.id} value={item.id}>
+                  {item.name}
                 </option>
               ))}
             </select>
@@ -705,7 +678,7 @@ const kpis = [
                               : "bg-[#F1F3F5] text-[#647482]"
                           }`}
                         >
-                          {product.status}
+                          {product.status.charAt(0).toUpperCase() + product.status.slice(1)}
                         </span>
                       </td>
 
@@ -716,10 +689,7 @@ const kpis = [
                       <td className="px-3 py-4">
                         <button
                           type="button"
-                          onClick={() =>
-                            // router.push(`/products/${product.id}`)
-                            router.push(`/products/new`)
-                          }
+                          onClick={() => router.push(`/products/${product.id}`)}
                           className="text-xs font-bold text-[#005F99] transition hover:text-[#C8102E]"
                         >
                           View
@@ -754,15 +724,10 @@ const kpis = [
 
               <span>
                 Showing{" "}
-                {filteredProducts.length
-                  ? (currentPage - 1) * pageSize + 1
-                  : 0}
+                {totalRecords ? (currentPage - 1) * pageSize + 1 : 0}
                 –
-                {Math.min(
-                  currentPage * pageSize,
-                  filteredProducts.length
-                )}{" "}
-                of {filteredProducts.length}
+                {Math.min(currentPage * pageSize, totalRecords)}{" "}
+                of {totalRecords}
               </span>
             </div>
 

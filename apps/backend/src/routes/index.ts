@@ -9,6 +9,7 @@ import { authRoutes } from "../modules/auth/auth.routes.js";
 
 import tenantsRoutes from "../modules/tenants/tenants.routes.js";
 import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
+import productsRoutes from "../modules/catalog/products/products.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -135,6 +136,9 @@ router.use("/categories", categoriesRoutes);
 
 console.log("✅ CATEGORY MASTER ROUTES REGISTERED");
 
+// Product Master
+router.use("/products", productsRoutes);
 
+console.log("✅ PRODUCT MASTER ROUTES REGISTERED");
 
 export default router;
