@@ -1,6 +1,6 @@
-
 import {
   BarChart3,
+  Building2,
   Layers,
   LayoutDashboard,
   Megaphone,
@@ -8,6 +8,7 @@ import {
   Send,
   Settings,
   Wallet,
+  ShoppingCart,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -33,6 +34,11 @@ export const navigationGroups: NavigationGroup[] = [
       { label: "Product Catalog", href: "/products" },
       { label: "Categories", href: "/categories" },
     ],
+  },
+  {
+    label: "POS & Sales",
+    icon: ShoppingCart,
+    items: [{ label: "POS Checkout", href: "/pos/checkout" }],
   },
   {
     label: "Commercial",
@@ -70,15 +76,16 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    label: "Administration",
-    icon: Settings,
-    items: [
-      { label: "Users & Roles", href: "/users" },
-      { label: "Menu Management", href: "/menu-management" },
-      { label: "Website Integration", href: "/integration" },
-      { label: "Workspace Settings", href: "/settings" },
-    ],
-  },
+  label: "Administration",
+  icon: Settings,
+  items: [
+    { label: "Users & Roles", href: "/users" },
+    { label: "Tenant Master", href: "/tenants", icon: Building2 },
+    { label: "Menu Management", href: "/menu-management" },
+    { label: "Website Integration", href: "/integration" },
+    { label: "Workspace Settings", href: "/settings" },
+  ],
+},
 ];
 
 export const flatNavigation = navigationGroups.flatMap((group) =>

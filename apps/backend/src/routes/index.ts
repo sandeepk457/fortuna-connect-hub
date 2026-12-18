@@ -3,12 +3,16 @@ import { Router } from "express";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { checkDatabaseConnection } from "../config/database.js";
+
 import usersRoutes from "../modules/users/users.routes.js";
 import { authRoutes } from "../modules/auth/auth.routes.js";
+import productsRoutes from "../modules/catalog/products/products.routes.js";
+import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
+import tenantsRoutes from "../modules/tenants/tenants.routes.js";
 
 const router = Router();
-console.log("MAIN ROUTER INSTANCE CREATED");
 
+console.log("MAIN ROUTER INSTANCE CREATED");
 console.log("✅ MAIN API ROUTER LOADED");
 
 // Health check
@@ -45,7 +49,7 @@ router.get(
   })
 );
 
-// TEMPORARY MAIN ROUTER DEBUG
+// Main router debug
 router.get("/router-debug", (_req, res) => {
   console.log("MAIN ROUTER DEBUG HIT");
 
@@ -61,6 +65,71 @@ router.use("/auth", authRoutes);
 // Users module
 router.use("/users", usersRoutes);
 
+// Product Master module
+router.use("/products", productsRoutes);
+
+// Categories module
+router.use("/categories", categoriesRoutes);
+
+// --------------------------------------------------
+// TENANT MASTER DEBUG ROUTE
+// IMPORTANT: Keep this BEFORE tenantsRoutes mount
+// --------------------------------------------------
+router.get("/tenants/direct-debug", (_req, res) => {
+  console.log("🔥 MAIN ROUTER TENANT DEBUG HIT");
+
+  res.status(200).json({
+    success: true,
+    message: "Main router tenant path working",
+  });
+});
+
+// Tenants module
+router.use("/tenants", tenantsRoutes);
+
+// --------------------------------------------------
+// ROUTE REGISTRATION DEBUG LOGS
+// --------------------------------------------------
+
+console.log("========== MAIN ROUTER ROUTE CHECK ==========");
+
+console.log(
+  (router as any).stack?.map((layer: any) => ({
+    path: layer.route?.path,
+    methods: layer.route?.methods,
+    name: layer.name,
+  }))
+);
+
+console.log("=============================================");
+
+
+
+console.log("========== TENANTS ROUTER DEBUG ==========");
+
+console.log(
+  (tenantsRoutes as any).stack?.map((layer: any) => ({
+    path: layer.route?.path,
+    methods: layer.route?.methods,
+    name: layer.name,
+  }))
+);
+
+console.log("==========================================");
+
+console.log("========== CATEGORY ROUTER DEBUG ==========");
+console.log("CATEGORIES ROUTER TYPE:", typeof categoriesRoutes);
+
+console.log(
+  (categoriesRoutes as any).stack?.map((layer: any) => ({
+    path: layer.route?.path,
+    methods: layer.route?.methods,
+    name: layer.name,
+  }))
+);
+
+console.log("============================================");
+
 console.log("========== USERS ROUTER DEBUG ==========");
 console.log("USERS ROUTER TYPE:", typeof usersRoutes);
 
@@ -73,5 +142,8 @@ console.log(
 );
 
 console.log("========================================");
+
+console.log("✅ PRODUCT MASTER ROUTES REGISTERED");
+console.log("✅ TENANT MASTER ROUTES REGISTERED");
 
 export default router;

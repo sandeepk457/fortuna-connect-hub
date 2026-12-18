@@ -39,8 +39,8 @@ export async function authMiddleware(
   try {
     const cookieToken = getCookieValue(req, COOKIE_NAME);
 
-    // Authorization bearer is supported for API clients.
     const authorization = req.headers.authorization;
+
     const bearerToken =
       authorization?.startsWith("Bearer ")
         ? authorization.slice(7).trim()
@@ -59,6 +59,7 @@ export async function authMiddleware(
     const result = await pool.query(
       `SELECT
          u.user_id,
+         u.tenant_id,
          u.username,
          u.email,
          u.full_name,
@@ -85,8 +86,17 @@ export async function authMiddleware(
       );
     }
 
+    if (!user.tenant_id) {
+      throw new ApiError(
+        403,
+        "User is not assigned to a tenant",
+        "TENANT_NOT_ASSIGNED"
+      );
+    }
+
     req.currentUser = {
       id: user.user_id,
+      tenantId: user.tenant_id,
       username: user.username,
       email: user.email,
       fullName: user.full_name,
