@@ -1,2 +1,896 @@
-const items=[{name:"Pepsi",pack:"500 ml Bottle",price:"₹35",kind:"Cola",color:"blue"},{name:"Pepsi",pack:"330 ml Can",price:"₹35",kind:"Cola",color:"dark"},{name:"Mountain Dew",pack:"750 ml Bottle",price:"₹45",kind:"Citrus",color:"lime"},{name:"7UP",pack:"250 ml Can",price:"₹25",kind:"Lemon-lime",color:"green"},{name:"Mirinda",pack:"500 ml Bottle",price:"₹35",kind:"Orange",color:"orange"},{name:"Aquafina",pack:"1 L Bottle",price:"₹20",kind:"Water",color:"aqua"}];
-export default function Home(){return <main><header className="top"><img src="/brand/fortuna-logo.png" alt="Fortuna Global Supply Chain Systems"/><span>DEMO STOREFRONT</span></header><section className="hero"><div className="hero-copy"><label>JAIPURIA BEVERAGES · DEMO</label><h1>Refresh your<br/><em>every moment.</em></h1><p>Explore our beverage range, product details and featured offers.</p><a href="#catalog">Explore products ↓</a></div><div className="hero-art"><div className="bubble b1"/><div className="bubble b2"/><div className="can"><div className="can-top"/><b>pepsi</b><span>★</span><small>COLA</small></div></div></section><section className="catalog" id="catalog"><div className="section-title"><div><label>OUR PRODUCT RANGE</label><h2>Explore products</h2></div><span>Prices & offers shown are demo data</span></div><div className="grid">{items.map((p,i)=><article className="product" key={i}><div className={`product-visual ${p.color}`}><span className="spark">✦</span><b>{p.name.toLowerCase()}</b><small>{p.pack}</small></div><div className="product-info"><span>{p.kind}</span><h3>{p.name} · {p.pack}</h3><strong>{p.price}</strong></div></article>)}</div></section><section className="offer"><div><label>FEATURED PROMOTION</label><h2>Make every moment<br/>a little more refreshing.</h2><p>Demo campaign showcase. Offers can be updated centrally in Fortuna Connect Hub.</p></div><div className="offer-tag">SPECIAL<br/><b>DEMO</b></div></section><footer><img src="/brand/connect-hub-logo.png" alt="Fortuna Connect Hub"/><span>Demo website powered by Fortuna Connect Hub · Sample showcase only</span></footer></main>}
+
+"use client";
+
+import "./styles.css";
+import { useEffect, useMemo, useState } from "react";
+import {
+  Search,
+  ShoppingBag,
+  Menu,
+  X,
+  Plus,
+  Minus,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Truck,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Droplets,
+  Heart,
+  Check,
+  SlidersHorizontal,
+} from "lucide-react";
+
+type Product = {
+  id: number;
+  name: string;
+  pack: string;
+  category: string;
+  price: number;
+  oldPrice?: number;
+  color: string;
+  accent: string;
+  tag?: string;
+  description: string;
+  image?: string;
+};
+
+type CartLine = {
+  product: Product;
+  qty: number;
+};
+
+// PepsiCo promotional banners
+const banners = [
+  {
+    id: 1,
+    image: "/banners/PepsiCo%E2%80%99s%20Chilled%20Beverage%20Showcase.png",
+    alt: "PepsiCo chilled beverage collection",
+    title: "Discover Your Favourite Refreshment",
+  },
+  {
+    id: 2,
+    image: "/banners/PepsiCo%20Tropical%20Beverage%20Showcase-2.png",
+    alt: "PepsiCo tropical beverage collection",
+    title: "Make Every Moment Refreshing",
+  },
+  {
+    id: 3,
+    image: "/banners/PepsiCo%20Refreshment%20Ice%20Splash-1.png",
+    alt: "PepsiCo refreshment ice splash",
+    title: "Feel the Refreshment",
+  },
+  {
+    id: 4,
+    image: "/banners/Refresh%20Every%20Moment.png",
+    alt: "PepsiCo Refresh Every Moment",
+    title: "Refresh Every Moment",
+  },
+];
+
+const products: Product[] = [
+  {
+    id: 1,
+    name: "Pepsi",
+    pack: "500 ml Bottle",
+    category: "Cola",
+    price: 35,
+    color: "#0877b9",
+    accent: "#c5efff",
+    tag: "Bestseller",
+    description: "The bold, refreshing cola you know and love.",
+    image: "/products/pepsi-500ml.png",
+  },
+  {
+    id: 2,
+    name: "Pepsi",
+    pack: "330 ml Can",
+    category: "Cola",
+    price: 35,
+    color: "#073b73",
+    accent: "#8ccfff",
+    description: "Big refreshment in a crisp, chilled can.",
+    image: "/products/pepsi-330ml.png",
+  },
+  {
+    id: 3,
+    name: "Mountain Dew",
+    pack: "750 ml Bottle",
+    category: "Citrus",
+    price: 45,
+    oldPrice: 50,
+    color: "#71b928",
+    accent: "#e2ff9b",
+    tag: "Save ₹5",
+    description: "A bold citrus hit for your adventurous side.",
+    image: "/products/mountain-dew-750ml.png",
+  },
+  {
+    id: 4,
+    name: "7UP",
+    pack: "250 ml Can",
+    category: "Lemon-lime",
+    price: 25,
+    color: "#10a875",
+    accent: "#a7f3d0",
+    description: "A crisp lemon-lime refreshment.",
+    image: "/products/7up-250ml.png",
+  },
+  {
+    id: 5,
+    name: "Mirinda",
+    pack: "500 ml Bottle",
+    category: "Orange",
+    price: 35,
+    color: "#f28b18",
+    accent: "#ffe0a3",
+    tag: "Popular",
+    description: "Bright orange flavour. Full-on fun.",
+    image: "/products/mirinda-500ml.png",
+  },
+  {
+    id: 6,
+    name: "Aquafina",
+    pack: "1 L Bottle",
+    category: "Water",
+    price: 20,
+    color: "#20b8cf",
+    accent: "#c4f7ff",
+    description: "Pure refreshment for every day.",
+    image: "/products/aquafina-1l.png",
+  },
+];
+
+const categories = [
+  "All",
+  "Cola",
+  "Citrus",
+  "Lemon-lime",
+  "Orange",
+  "Water",
+];
+
+function ProductArtwork({ product }: { product: Product }) {
+  return (
+    <div className="product-art">
+      <img
+        src={product.image}
+        alt={`${product.name} ${product.pack}`}
+        className="product-real-image"
+      />
+    </div>
+  );
+}
+
+export default function Home() {
+  const [cart, setCart] = useState<CartLine[]>([]);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("All");
+  const [cartOpen, setCartOpen] = useState(false);
+  const [mobileMenu, setMobileMenu] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [orderPlaced, setOrderPlaced] = useState(false);
+  const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [address, setAddress] = useState("");
+
+  // Banner slider state
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  // Automatic banner rotation
+  useEffect(() => {
+    if (isPaused) return;
+
+    const timer = window.setInterval(() => {
+      setActiveSlide((current) => (current + 1) % banners.length);
+    }, 5000);
+
+    return () => window.clearInterval(timer);
+  }, [isPaused]);
+
+  function nextSlide() {
+    setActiveSlide((current) => (current + 1) % banners.length);
+  }
+
+  function previousSlide() {
+    setActiveSlide(
+      (current) => (current - 1 + banners.length) % banners.length
+    );
+  }
+
+  const visibleProducts = useMemo(
+    () =>
+      products.filter(
+        (p) =>
+          (category === "All" || p.category === category) &&
+          `${p.name} ${p.pack} ${p.category}`
+            .toLowerCase()
+            .includes(query.toLowerCase())
+      ),
+    [category, query]
+  );
+
+  const itemCount = cart.reduce((sum, line) => sum + line.qty, 0);
+  const subtotal = cart.reduce(
+    (sum, line) => sum + line.product.price * line.qty,
+    0
+  );
+  const delivery = subtotal === 0 || subtotal >= 299 ? 0 : 25;
+  const total = subtotal + delivery;
+
+  function addToCart(product: Product) {
+    setCart((current) => {
+      const found = current.find(
+        (line) => line.product.id === product.id
+      );
+
+      return found
+        ? current.map((line) =>
+            line.product.id === product.id
+              ? { ...line, qty: line.qty + 1 }
+              : line
+          )
+        : [...current, { product, qty: 1 }];
+    });
+
+    setCartOpen(true);
+  }
+
+  function changeQty(id: number, amount: number) {
+    setCart((current) =>
+      current
+        .map((line) =>
+          line.product.id === id
+            ? { ...line, qty: line.qty + amount }
+            : line
+        )
+        .filter((line) => line.qty > 0)
+    );
+  }
+
+  function placeDemoOrder(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+
+    if (
+      !customerName.trim() ||
+      !customerPhone.trim() ||
+      !address.trim()
+    ) {
+      return;
+    }
+
+    setOrderPlaced(true);
+    setCart([]);
+  }
+
+  return (
+    <main className="storefront">
+      <div className="announcement">
+        <Sparkles size={14} />
+        Fresh offers, refreshing moments
+        <span>·</span>
+        Free delivery on orders above ₹299
+      </div>
+
+      {/* HEADER */}
+      <header className="site-header">
+        <a className="brand" href="#home" aria-label="Fortuna home">
+          <img
+            src="/brand/fortuna-logo.png"
+            alt="Fortuna Global Supply Chain Systems"
+            className="fortuna-logo"
+          />
+        </a>
+
+        <nav className={mobileMenu ? "main-nav nav-open" : "main-nav"}>
+          <a href="#home" onClick={() => setMobileMenu(false)}>
+            Home
+          </a>
+          <a href="#shop" onClick={() => setMobileMenu(false)}>
+            Shop drinks
+          </a>
+          <a href="#offers" onClick={() => setMobileMenu(false)}>
+            Offers
+          </a>
+          <a href="#about" onClick={() => setMobileMenu(false)}>
+            About
+          </a>
+        </nav>
+
+        <div className="header-actions">
+          <label className="header-search">
+            <Search size={17} />
+            <input
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                document
+                  .getElementById("shop")
+                  ?.scrollIntoView({ behavior: "smooth" });
+              }}
+              placeholder="Search drinks"
+            />
+          </label>
+
+          <button
+            className="cart-button"
+            onClick={() => setCartOpen(true)}
+            aria-label="Open cart"
+          >
+            <ShoppingBag size={19} />
+            <span>Cart</span>
+            <b>{itemCount}</b>
+          </button>
+
+          <button
+            className="mobile-menu-button"
+            onClick={() => setMobileMenu(!mobileMenu)}
+            aria-label="Toggle menu"
+          >
+            {mobileMenu ? <X /> : <Menu />}
+          </button>
+        </div>
+      </header>
+
+      {/* PEPSICO HERO SLIDER */}
+      <section
+        className="hero-slider"
+        id="home"
+        onMouseEnter={() => setIsPaused(true)}
+        onMouseLeave={() => setIsPaused(false)}
+        onFocus={() => setIsPaused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+            setIsPaused(false);
+          }
+        }}
+      >
+        <div className="slider-track">
+          {banners.map((banner, index) => (
+            <div
+              key={banner.id}
+              className={`hero-slide ${
+                activeSlide === index ? "active" : ""
+              }`}
+              aria-hidden={activeSlide !== index}
+            >
+              <img
+                src={banner.image}
+                alt={banner.alt}
+                className="hero-slide-image"
+                fetchPriority={index === 0 ? "high" : "auto"}
+              />
+              <div className="hero-slide-overlay" />
+            </div>
+          ))}
+        </div>
+
+        <button
+          className="slider-arrow slider-prev"
+          onClick={previousSlide}
+          aria-label="Previous banner"
+          type="button"
+        >
+          <ChevronLeft size={28} />
+        </button>
+
+        <button
+          className="slider-arrow slider-next"
+          onClick={nextSlide}
+          aria-label="Next banner"
+          type="button"
+        >
+          <ChevronRight size={28} />
+        </button>
+
+        <div className="slider-bottom">
+          <div className="slider-dots" aria-label="Banner navigation">
+            {banners.map((banner, index) => (
+              <button
+                key={banner.id}
+                type="button"
+                className={`slider-dot ${
+                  activeSlide === index ? "active" : ""
+                }`}
+                onClick={() => setActiveSlide(index)}
+                aria-label={`Go to banner ${index + 1}`}
+                aria-current={activeSlide === index ? "true" : undefined}
+              />
+            ))}
+          </div>
+
+          <div className="slider-counter">
+            <span>{String(activeSlide + 1).padStart(2, "0")}</span>
+            <i />
+            <span>{String(banners.length).padStart(2, "0")}</span>
+          </div>
+        </div>
+
+        <a href="#shop" className="slider-shop-link">
+          Explore beverages <ArrowRight size={17} />
+        </a>
+      </section>
+
+      {/* BENEFITS */}
+      <section className="benefit-strip">
+        <div>
+          <Truck />
+          <span>
+            <b>Quick delivery</b>
+            <small>At your doorstep</small>
+          </span>
+        </div>
+        <div>
+          <Droplets />
+          <span>
+            <b>Refreshment for all</b>
+            <small>Something for every moment</small>
+          </span>
+        </div>
+        <div>
+          <ShieldCheck />
+          <span>
+            <b>Trusted experience</b>
+            <small>Simple & secure checkout</small>
+          </span>
+        </div>
+        <div>
+          <Tag />
+          <span>
+            <b>Great offers</b>
+            <small>More reasons to smile</small>
+          </span>
+        </div>
+      </section>
+
+      {/* PRODUCT CATALOGUE */}
+      <section className="shop-section" id="shop">
+        <div className="section-heading">
+          <div>
+            <div className="eyebrow dark-eyebrow">
+              THE REFRESHMENT LINE-UP
+            </div>
+            <h2>
+              Find your <em>favourite.</em>
+            </h2>
+            <p>Explore the drinks made for your kind of moment.</p>
+          </div>
+
+          <div className="product-count">
+            {visibleProducts.length} PRODUCTS
+            <SlidersHorizontal size={15} />
+          </div>
+        </div>
+
+        <div className="filter-row">
+          <div className="category-pills">
+            {categories.map((item) => (
+              <button
+                key={item}
+                className={
+                  category === item
+                    ? "category-pill active"
+                    : "category-pill"
+                }
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+
+          <label className="mobile-search">
+            <Search size={16} />
+            <input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search products"
+            />
+          </label>
+        </div>
+
+        <div className="product-grid">
+          {visibleProducts.map((product) => (
+            <article className="product-card" key={product.id}>
+              <div className="product-image-wrap">
+                <ProductArtwork product={product} />
+
+                {product.tag && (
+                  <span className="product-tag">{product.tag}</span>
+                )}
+
+                <button
+                  className="wish-button"
+                  aria-label={`Save ${product.name}`}
+                >
+                  <Heart size={17} />
+                </button>
+              </div>
+
+              <div className="product-details">
+                <span className="product-category">
+                  {product.category}
+                </span>
+                <h3>{product.name}</h3>
+                <p>{product.pack}</p>
+
+                <div className="product-bottom">
+                  <div>
+                    <strong>₹{product.price}</strong>
+                    {product.oldPrice && (
+                      <del>₹{product.oldPrice}</del>
+                    )}
+                  </div>
+
+                  <button
+                    className="add-button"
+                    onClick={() => addToCart(product)}
+                  >
+                    <Plus size={17} /> Add
+                  </button>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {visibleProducts.length === 0 && (
+          <div className="empty-products">
+            No drinks found. Try another search.
+          </div>
+        )}
+      </section>
+
+      {/* OFFERS */}
+      <section className="campaign-banner" id="offers">
+        <div className="campaign-copy">
+          <div className="eyebrow">
+            <span /> THE GOOD TIMES OFFER
+          </div>
+          <h2>
+            A little more
+            <br />
+            <em>refreshing.</em>
+          </h2>
+          <p>
+            Stock up on your favourites. Enjoy free delivery on
+            orders above ₹299.
+          </p>
+          <a href="#shop" className="light-button">
+            Shop the collection <ArrowRight size={17} />
+          </a>
+        </div>
+
+        <div className="campaign-art">
+          <div className="campaign-circle" />
+          <div className="campaign-can">
+            7UP<span>♪</span>
+          </div>
+          <div className="campaign-bubble bubble-one" />
+          <div className="campaign-bubble bubble-two" />
+          <div className="offer-burst">
+            FRESH
+            <br />
+            <b>DEAL</b>
+          </div>
+        </div>
+      </section>
+
+      {/* ABOUT */}
+      <section className="story-section" id="about">
+        <div className="story-mark">F.</div>
+        <div>
+          <div className="eyebrow dark-eyebrow">
+            A BETTER WAY TO REFRESH
+          </div>
+          <h2>
+            Good moments
+            <br />
+            start with a <em>little fizz.</em>
+          </h2>
+        </div>
+        <p>
+          Welcome to the Jaipuria Beverages demo storefront,
+          powered by Fortuna Connect Hub. A connected shopping
+          experience where products, offers and store updates
+          can be managed centrally.
+        </p>
+      </section>
+
+      {/* NEWSLETTER */}
+      <section className="newsletter">
+        <div>
+          <span className="eyebrow">STAY IN THE LOOP</span>
+          <h2>
+            Good things are
+            <br />
+            coming your way.
+          </h2>
+        </div>
+        <p>
+          Discover new arrivals, special offers and refreshing
+          updates.
+        </p>
+        <a href="#shop">
+          Explore the range <ArrowRight size={17} />
+        </a>
+      </section>
+
+      {/* FOOTER */}
+      <footer className="site-footer">
+        <a
+          className="footer-brand"
+          href="#home"
+          aria-label="Fortuna Connect Hub"
+        >
+          <img
+            src="/brand/connect-hub-logo.png"
+            alt="Fortuna Connect Hub"
+            className="connect-hub-logo"
+          />
+        </a>
+
+        <span>
+          © 2026 Fortuna Global Supply Chain Systems ·
+          Jaipuria Beverages Demo
+        </span>
+
+        <a href="#home">Back to top ↑</a>
+      </footer>
+
+      {/* CART DRAWER */}
+      {cartOpen && (
+        <div
+          className="overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) setCartOpen(false);
+          }}
+        >
+          <aside className="cart-drawer">
+            <div className="drawer-header">
+              <div>
+                <span className="eyebrow dark-eyebrow">
+                  YOUR SELECTION
+                </span>
+                <h2>
+                  Your cart <span>({itemCount})</span>
+                </h2>
+              </div>
+
+              <button
+                className="icon-button"
+                onClick={() => setCartOpen(false)}
+                aria-label="Close cart"
+              >
+                <X />
+              </button>
+            </div>
+
+            {cart.length === 0 ? (
+              <div className="cart-empty">
+                <div className="empty-icon">
+                  <ShoppingBag size={28} />
+                </div>
+                <h3>Your cart is taking a break.</h3>
+                <p>
+                  Add your favourite drinks and they’ll show up here.
+                </p>
+                <button
+                  className="primary-button"
+                  onClick={() => {
+                    setCartOpen(false);
+                    document
+                      .getElementById("shop")
+                      ?.scrollIntoView({ behavior: "smooth" });
+                  }}
+                >
+                  Explore drinks <ArrowRight size={16} />
+                </button>
+              </div>
+            ) : (
+              <>
+                <div className="cart-lines">
+                  {cart.map(({ product, qty }) => (
+                    <div className="cart-line" key={product.id}>
+                      <div
+  className="cart-thumb"
+  style={{ background: product.color }}
+>
+  {product.image ? (
+    <img
+      src={product.image}
+      alt={`${product.name} ${product.pack}`}
+      className="cart-product-image"
+    />
+  ) : (
+    <b>{product.name.toLowerCase()}</b>
+  )}
+</div>
+
+                      <div className="cart-line-info">
+                        <b>{product.name}</b>
+                        <small>{product.pack}</small>
+                        <strong>₹{product.price * qty}</strong>
+
+                        <div className="qty-control">
+                          <button
+                            onClick={() =>
+                              changeQty(product.id, -1)
+                            }
+                            aria-label="Decrease quantity"
+                          >
+                            <Minus size={13} />
+                          </button>
+
+                          <span>{qty}</span>
+
+                          <button
+                            onClick={() =>
+                              changeQty(product.id, 1)
+                            }
+                            aria-label="Increase quantity"
+                          >
+                            <Plus size={13} />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="cart-summary">
+                  <div>
+                    <span>Subtotal</span>
+                    <b>₹{subtotal}</b>
+                  </div>
+
+                  <div>
+                    <span>Delivery</span>
+                    <b>{delivery === 0 ? "FREE" : `₹${delivery}`}</b>
+                  </div>
+
+                  <div className="summary-total">
+                    <span>Total</span>
+                    <b>₹{total}</b>
+                  </div>
+
+                  <small>
+                    {subtotal < 299
+                      ? `Add ₹${299 - subtotal} more for free delivery.`
+                      : "You unlocked free delivery!"}
+                  </small>
+
+                  <button
+                    className="primary-button checkout-button"
+                    onClick={() => {
+                      setCheckoutOpen(true);
+                      setCartOpen(false);
+                    }}
+                  >
+                    Continue to checkout <ArrowRight size={17} />
+                  </button>
+                </div>
+              </>
+            )}
+          </aside>
+        </div>
+      )}
+
+      {/* CHECKOUT */}
+      {checkoutOpen && (
+        <div
+          className="overlay"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
+              setCheckoutOpen(false);
+            }
+          }}
+        >
+          <section className="checkout-modal">
+            <div className="drawer-header">
+              <div>
+                <span className="eyebrow dark-eyebrow">
+                  ALMOST THERE
+                </span>
+                <h2>Delivery details</h2>
+              </div>
+
+              <button
+                className="icon-button"
+                onClick={() => setCheckoutOpen(false)}
+                aria-label="Close checkout"
+              >
+                <X />
+              </button>
+            </div>
+
+            {orderPlaced ? (
+              <div className="order-success">
+                <div className="success-icon">
+                  <Check size={30} />
+                </div>
+                <h3>Order received!</h3>
+                <p>
+                  This is a front-end demo. Connect the checkout
+                  to your backend and payment provider to receive
+                  real orders in Connect Hub.
+                </p>
+                <button
+                  className="primary-button"
+                  onClick={() => {
+                    setCheckoutOpen(false);
+                    setOrderPlaced(false);
+                  }}
+                >
+                  Continue shopping
+                </button>
+              </div>
+            ) : (
+              <form
+                className="checkout-form"
+                onSubmit={placeDemoOrder}
+              >
+                <label>
+                  Full name
+                  <input
+                    required
+                    value={customerName}
+                    onChange={(e) =>
+                      setCustomerName(e.target.value)
+                    }
+                    placeholder="Enter your name"
+                  />
+                </label>
+
+                <label>
+                  Mobile number
+                  <input
+                    required
+                    inputMode="numeric"
+                    pattern="[0-9]{10}"
+                    value={customerPhone}
+                    onChange={(e) =>
+                      setCustomerPhone(e.target.value)
+                    }
+                    placeholder="10-digit mobile number"
+                  />
+                </label>
+
+                <label>
+                  Delivery address
+                  <textarea
+                    required
+                    value={address}
+                    onChange={(e) => setAddress(e.target.value)}
+                    placeholder="House number, street, city, PIN code"
+                    rows={3}
+                  />
+                </label>
+
+                <div className="checkout-total">
+                  <span>Order total</span>
+                  <b>₹{total}</b>
+                </div>
+
+                <button
+                  className="primary-button checkout-button"
+                  type="submit"
+                >
+                  Place demo order <ArrowRight size={17} />
+                </button>
+
+                <p className="demo-disclaimer">
+                  Demo only · No payment is collected and no real
+                  order is submitted.
+                </p>
+              </form>
+            )}
+          </section>
+        </div>
+      )}
+    </main>
+  );
+}
