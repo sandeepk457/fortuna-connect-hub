@@ -44,4 +44,9 @@ router.patch(
 );
 
 
+router.delete(
+  "/:id",
+  asyncHandler(productsController.deleteProduct)
+);
+
 export default router;

@@ -206,4 +206,38 @@ export const productsController = {
       )
     );
   },
+
+  async deleteProduct(req: Request, res: Response) {
+    const tenantId = req.currentUser?.tenantId;
+
+    if (!tenantId) {
+      throw new ApiError(
+        401,
+        "Tenant authentication required.",
+        "UNAUTHORIZED"
+      );
+    }
+
+    const productId = req.params.id;
+
+    if (typeof productId !== "string" || !productId) {
+      throw new ApiError(
+        400,
+        "Product ID is required.",
+        "INVALID_PRODUCT_ID"
+      );
+    }
+
+    const result = await productsService.deleteProduct(
+      tenantId,
+      productId
+    );
+
+    return res.status(200).json(
+      new ApiResponse(
+        "Product deleted successfully.",
+        result
+      )
+    );
+  },
 };

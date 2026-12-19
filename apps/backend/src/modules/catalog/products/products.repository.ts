@@ -317,4 +317,22 @@ export const productsRepository = {
 
     return this.findById(tenantId, productId);
   },
+
+  async delete(
+    tenantId: string,
+    productId: string
+  ) {
+    const result = await pool.query(
+      `
+        DELETE FROM products
+        WHERE tenant_id = $1
+          AND id = $2
+        RETURNING id
+      `,
+      [tenantId, productId]
+    );
+
+    return result.rowCount !== 0;
+  },
 };
+

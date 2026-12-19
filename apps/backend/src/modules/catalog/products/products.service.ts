@@ -148,4 +148,26 @@ export const productsService = {
 
     return updatedProduct;
   },
+
+  async deleteProduct(
+    tenantId: string,
+    productId: string
+  ) {
+    await this.getProductById(tenantId, productId);
+
+    const deleted = await productsRepository.delete(
+      tenantId,
+      productId
+    );
+
+    if (!deleted) {
+      throw new ApiError(
+        404,
+        "Product not found.",
+        "PRODUCT_NOT_FOUND"
+      );
+    }
+
+    return { id: productId };
+  },
 };

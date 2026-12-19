@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   Activity,
@@ -14,6 +14,11 @@ import {
   Search,
   SlidersHorizontal,
   Tag,
+  Eye,
+  Pencil,
+  Trash2,
+  X,
+  Save,
 } from "lucide-react";
 
 type Product = {
@@ -28,6 +33,38 @@ type Product = {
   tax_rate: number;
   status: string;
   track_serial: boolean;
+};
+
+type ProductForm = {
+  sku: string;
+  name: string;
+  description: string;
+  brand: string;
+  categoryId: string;
+  barcode: string;
+  basePrice: string;
+  sellingPrice: string;
+  taxRate: string;
+  uom: string;
+  imageUrl: string;
+  trackSerial: boolean;
+  status: string;
+};
+
+const emptyProductForm: ProductForm = {
+  sku: "",
+  name: "",
+  description: "",
+  brand: "",
+  categoryId: "",
+  barcode: "",
+  basePrice: "0",
+  sellingPrice: "0",
+  taxRate: "18",
+  uom: "PCS",
+  imageUrl: "",
+  trackSerial: false,
+  status: "active",
 };
 
 type CategoryOption = {
@@ -96,6 +133,17 @@ export default function ProductCataloguePage() {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [refreshKey, setRefreshKey] = useState(0);
+
+  const [selectedProduct, setSelectedProduct] = useState<any>(null);
+  const [modalMode, setModalMode] = useState<"view" | "edit" | null>(null);
+  const [productForm, setProductForm] = useState<ProductForm>(emptyProductForm);
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [deletingProduct, setDeletingProduct] = useState(false);
+  const [selectedImage, setSelectedImage] = useState<File | null>(null);
+  const [imagePreview, setImagePreview] = useState("");
+  const [uploadingImage, setUploadingImage] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
 
   // Load category master values for the category filter.
   useEffect(() => {
@@ -227,6 +275,180 @@ export default function ProductCataloguePage() {
   const visibleProducts = products;
   const currentPage = page;
   const totalPages = Math.max(1, totalPagesFromApi);
+
+  // --------------------------------------------------
+  // PRODUCT VIEW / EDIT / DELETE
+  // --------------------------------------------------
+
+  function closeProductModal() {
+    if (savingProduct || deletingProduct) return;
+    setModalMode(null);
+    setSelectedProduct(null);
+    setProductForm(emptyProductForm);
+    setSelectedImage(null);
+    setImagePreview("");
+    if (imageInputRef.current) imageInputRef.current.value = "";
+  }
+
+  async function openProduct(product: Product, mode: "view" | "edit" = "view") {
+    setDetailLoading(true);
+    setError("");
+    setSelectedProduct(product);
+    setModalMode(mode);
+
+    try {
+      const response = await fetch(`/api/backend/products/${encodeURIComponent(product.id)}`, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+      });
+      const result = await response.json();
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(result?.message || "Unable to load product details.");
+      }
+
+      const payload = result?.data?.product ?? result?.data ?? result?.product ?? result;
+      const item = payload?.product ?? payload;
+
+      setSelectedProduct(item);
+      setSelectedImage(null);
+      setImagePreview("");
+      if (imageInputRef.current) imageInputRef.current.value = "";
+      setProductForm({
+        sku: String(item?.sku ?? ""),
+        name: String(item?.name ?? item?.product_name ?? ""),
+        description: String(item?.description ?? ""),
+        brand: String(item?.brand ?? ""),
+        categoryId: String(item?.category_id ?? item?.categoryId ?? item?.category?.id ?? ""),
+        barcode: String(item?.barcode ?? ""),
+        basePrice: String(item?.base_price ?? item?.basePrice ?? 0),
+        sellingPrice: String(item?.selling_price ?? item?.sellingPrice ?? 0),
+        taxRate: String(item?.tax_rate ?? item?.taxRate ?? 18),
+        uom: String(item?.uom ?? "PCS"),
+        imageUrl: String(item?.image_url ?? item?.imageUrl ?? ""),
+        trackSerial: Boolean(item?.track_serial ?? item?.trackSerial),
+        status: String(item?.status ?? "active").toLowerCase(),
+      });
+    } catch (err) {
+      setModalMode(null);
+      setSelectedProduct(null);
+      setError(err instanceof Error ? err.message : "Unable to load product details.");
+    } finally {
+      setDetailLoading(false);
+    }
+  }
+
+  async function saveProduct() {
+    if (!selectedProduct?.id) return;
+    if (!productForm.sku.trim() || !productForm.name.trim()) {
+      setError("SKU and Product Name are required.");
+      return;
+    }
+
+    setSavingProduct(true);
+    setError("");
+
+    try {
+      let imageUrl = productForm.imageUrl.trim();
+
+      // Upload a replacement image only when the user selects a new file.
+      if (selectedImage) {
+        const body = new FormData();
+        body.append("image", selectedImage);
+        setUploadingImage(true);
+
+        try {
+          const uploadResponse = await fetch("/api/backend/products/upload-image", {
+            method: "POST",
+            credentials: "same-origin",
+            body,
+          });
+          const uploadResult = await uploadResponse.json();
+          if (!uploadResponse.ok || uploadResult?.success === false) {
+            throw new Error(uploadResult?.message || "Product image upload failed.");
+          }
+          const uploadedUrl = uploadResult?.data?.imageUrl ?? uploadResult?.imageUrl;
+          if (!uploadedUrl || typeof uploadedUrl !== "string") {
+            throw new Error("Image upload response did not contain imageUrl.");
+          }
+          imageUrl = uploadedUrl;
+        } finally {
+          setUploadingImage(false);
+        }
+      }
+
+      const response = await fetch(`/api/backend/products/${encodeURIComponent(selectedProduct.id)}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          sku: productForm.sku.trim(),
+          name: productForm.name.trim(),
+          description: productForm.description.trim(),
+          brand: productForm.brand.trim(),
+          categoryId: productForm.categoryId || null,
+          barcode: productForm.barcode.trim(),
+          basePrice: Number(productForm.basePrice || 0),
+          sellingPrice: Number(productForm.sellingPrice || 0),
+          taxRate: Number(productForm.taxRate || 0),
+          uom: productForm.uom.trim() || "PCS",
+          imageUrl,
+          trackSerial: productForm.trackSerial,
+          status: productForm.status,
+        }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(result?.message || "Unable to update product.");
+      }
+
+      setModalMode(null);
+      setSelectedProduct(null);
+      setProductForm(emptyProductForm);
+      setSelectedImage(null);
+      setImagePreview("");
+      if (imageInputRef.current) imageInputRef.current.value = "";
+      setRefreshKey((current) => current + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to update product.");
+    } finally {
+      setSavingProduct(false);
+    }
+  }
+
+  async function deleteProduct(product: Product) {
+    const confirmed = window.confirm(
+      `Delete product "${product.name}" (SKU: ${product.sku})? This action cannot be undone.`
+    );
+    if (!confirmed) return;
+
+    setDeletingProduct(true);
+    setError("");
+
+    try {
+      const response = await fetch(`/api/backend/products/${encodeURIComponent(product.id)}`, {
+        method: "DELETE",
+        credentials: "same-origin",
+      });
+      const result = await response.json();
+
+      if (!response.ok || result?.success === false) {
+        throw new Error(result?.message || "Unable to delete product.");
+      }
+
+      if (selectedProduct?.id === product.id) {
+        setModalMode(null);
+        setSelectedProduct(null);
+      }
+      setRefreshKey((current) => current + 1);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to delete product.");
+    } finally {
+      setDeletingProduct(false);
+    }
+  }
 
   // --------------------------------------------------
   // CSV EXPORT
@@ -687,13 +909,33 @@ const kpis = [
                       </td>
 
                       <td className="px-3 py-4">
-                        <button
-                          type="button"
-                          onClick={() => router.push(`/products/${product.id}`)}
-                          className="text-xs font-bold text-[#005F99] transition hover:text-[#C8102E]"
-                        >
-                          View
-                        </button>
+                        <div className="flex items-center gap-3">
+                          <button
+                            type="button"
+                            title="View product"
+                            onClick={() => void openProduct(product, "view")}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#005F99] transition hover:text-[#C8102E]"
+                          >
+                            <Eye size={14} /> View
+                          </button>
+                          <button
+                            type="button"
+                            title="Edit product"
+                            onClick={() => void openProduct(product, "edit")}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#16834A] transition hover:text-[#005F99]"
+                          >
+                            <Pencil size={13} /> Edit
+                          </button>
+                          <button
+                            type="button"
+                            title="Delete product"
+                            disabled={deletingProduct}
+                            onClick={() => void deleteProduct(product)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#C8102E] transition hover:text-[#970C23] disabled:opacity-50"
+                          >
+                            <Trash2 size={13} /> Delete
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -861,6 +1103,222 @@ const kpis = [
           </div>
         </aside>
       </section>
+
+      {/* PRODUCT DETAILS / EDIT MODAL */}
+      {modalMode && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#172B3A]/55 p-3 backdrop-blur-[2px]"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closeProductModal();
+          }}
+        >
+          <section
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="product-modal-title"
+            className="max-h-[92vh] w-full max-w-3xl overflow-hidden rounded-xl border border-[#D7E0E8] bg-white shadow-2xl"
+          >
+            <header className="flex items-center justify-between border-b border-[#E3E9EE] bg-[#FFF8F9] px-5 py-4">
+              <div>
+                <h2 id="product-modal-title" className="text-base font-bold text-[#4A1F2A]">
+                  {modalMode === "view" ? "Product Details" : "Edit Product"}
+                </h2>
+                <p className="mt-1 text-[11px] text-[#71808D]">
+                  {selectedProduct?.sku || "Product"} · Fortuna Product Catalogue
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={closeProductModal}
+                disabled={savingProduct || deletingProduct}
+                className="rounded-md p-2 text-[#687987] transition hover:bg-[#FCE8EC] hover:text-[#C8102E] disabled:opacity-50"
+                aria-label="Close"
+              >
+                <X size={18} />
+              </button>
+            </header>
+
+            <div className="max-h-[calc(92vh-138px)] overflow-y-auto p-5">
+              {detailLoading ? (
+                <div className="py-14 text-center text-sm text-[#71808D]">Loading product details...</div>
+              ) : (
+                <div className="space-y-5">
+                  <div className="rounded-lg border border-[#E3E9EE] bg-[#FAFBFC] p-4">
+                    <p className="mb-2 text-xs font-semibold text-[#526575]">Product Image</p>
+                    <div className="flex flex-wrap items-center gap-4">
+                      <div className="flex h-36 w-36 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-[#D7E0E8] bg-white">
+                        {imagePreview || productForm.imageUrl ? (
+                          <img
+                            src={imagePreview || productForm.imageUrl}
+                            alt={productForm.name || "Product image"}
+                            className="h-full w-full object-contain p-2"
+                            onError={(event) => { event.currentTarget.style.display = "none"; }}
+                          />
+                        ) : (
+                          <span className="px-2 text-center text-[11px] text-[#9AA8B5]">No product image</span>
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        {modalMode === "edit" ? (
+                          <>
+                            <input
+                              ref={imageInputRef}
+                              type="file"
+                              accept="image/jpeg,image/png,image/webp"
+                              className="hidden"
+                              onChange={(event) => {
+                                const file = event.target.files?.[0];
+                                if (!file) return;
+                                if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+                                  setError("Choose a JPG, PNG or WebP image.");
+                                  event.target.value = "";
+                                  return;
+                                }
+                                if (file.size > 5 * 1024 * 1024) {
+                                  setError("Image size must be 5 MB or less.");
+                                  event.target.value = "";
+                                  return;
+                                }
+                                setError("");
+                                setSelectedImage(file);
+                                setImagePreview(URL.createObjectURL(file));
+                              }}
+                            />
+                            <button
+                              type="button"
+                              onClick={() => imageInputRef.current?.click()}
+                              className="inline-flex h-9 items-center gap-2 rounded-md bg-[#005F99] px-3.5 text-xs font-semibold text-white hover:bg-[#004C7A]"
+                              disabled={savingProduct || uploadingImage}
+                            >
+                              <Package size={14} /> {selectedImage ? "Change Selected Image" : "Upload New Image"}
+                            </button>
+                            <p className="mt-2 text-[11px] text-[#71808D]">JPG, PNG or WebP · Maximum 5 MB. New image uploads to Cloudinary when you save changes.</p>
+                            {selectedImage && <p className="mt-1 break-all text-[11px] font-semibold text-[#005F99]">Selected: {selectedImage.name}</p>}
+                            {productForm.imageUrl && <p className="mt-1 break-all text-[10px] text-[#8795A1]">Current URL: {productForm.imageUrl}</p>}
+                          </>
+                        ) : (
+                          <p className="break-all text-[11px] text-[#71808D]">Product image preview</p>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    SKU *
+                    <input className={`${field} mt-1`} value={productForm.sku} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, sku: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Product Name *
+                    <input className={`${field} mt-1`} value={productForm.name} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, name: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Category
+                    <select className={`${field} mt-1`} value={productForm.categoryId} disabled={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, categoryId: e.target.value }))}>
+                      <option value="">Select category</option>
+                      {categories.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                    </select>
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Brand
+                    <input className={`${field} mt-1`} value={productForm.brand} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, brand: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Barcode
+                    <input className={`${field} mt-1`} value={productForm.barcode} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, barcode: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    UOM
+                    <input className={`${field} mt-1`} value={productForm.uom} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, uom: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Base Price
+                    <input type="number" min="0" step="0.01" className={`${field} mt-1`} value={productForm.basePrice} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, basePrice: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Selling Price
+                    <input type="number" min="0" step="0.01" className={`${field} mt-1`} value={productForm.sellingPrice} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, sellingPrice: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Tax Rate (%)
+                    <input type="number" min="0" step="0.01" className={`${field} mt-1`} value={productForm.taxRate} readOnly={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, taxRate: e.target.value }))} />
+                  </label>
+                  <label className="block text-xs font-semibold text-[#526575]">
+                    Status
+                    <select className={`${field} mt-1`} value={productForm.status} disabled={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, status: e.target.value }))}>
+                      <option value="active">Active</option>
+                      <option value="inactive">Inactive</option>
+                      <option value="draft">Draft</option>
+                    </select>
+                  </label>
+                  {modalMode === "view" && productForm.imageUrl && (
+                    <div className="text-xs text-[#526575] sm:col-span-2">
+                      Image URL
+                      <p className="mt-1 break-all rounded-md border border-[#E3E9EE] bg-[#F8FAFC] px-3 py-2 text-[10px] font-normal text-[#71808D]">{productForm.imageUrl}</p>
+                    </div>
+                  )}
+                  <label className="block text-xs font-semibold text-[#526575] sm:col-span-2">
+                    Description
+                    <textarea
+                      rows={3}
+                      className="mt-1 w-full rounded-md border border-[#CBD5E1] bg-white px-3 py-2 text-xs text-[#263746] outline-none focus:border-[#005F99] focus:ring-2 focus:ring-[#005F99]/10 read-only:bg-[#F8FAFC]"
+                      value={productForm.description}
+                      readOnly={modalMode === "view"}
+                      onChange={(e) => setProductForm((v) => ({ ...v, description: e.target.value }))}
+                    />
+                  </label>
+                  <label className="flex items-center gap-2 text-xs font-semibold text-[#526575] sm:col-span-2">
+                    <input type="checkbox" checked={productForm.trackSerial} disabled={modalMode === "view"} onChange={(e) => setProductForm((v) => ({ ...v, trackSerial: e.target.checked }))} className="h-4 w-4 accent-[#C8102E]" />
+                    Track serial numbers
+                  </label>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-4">
+                    <div className="rounded-lg border border-[#D7E0E8] bg-white p-3">
+                      <p className="text-[11px] text-[#71808D]">Base Price</p>
+                      <p className="mt-1 text-base font-bold text-[#4A1F2A]">{money(Number(productForm.basePrice || 0))}</p>
+                    </div>
+                    <div className="rounded-lg border border-[#D7E0E8] bg-white p-3">
+                      <p className="text-[11px] text-[#71808D]">Selling Price</p>
+                      <p className="mt-1 text-base font-bold text-[#4A1F2A]">{money(Number(productForm.sellingPrice || 0))}</p>
+                    </div>
+                    <div className="rounded-lg border border-[#D7E0E8] bg-white p-3">
+                      <p className="text-[11px] text-[#71808D]">GST Amount ({Number(productForm.taxRate || 0)}%)</p>
+                      <p className="mt-1 text-base font-bold text-[#4A1F2A]">{money(Number(productForm.sellingPrice || 0) * Number(productForm.taxRate || 0) / 100)}</p>
+                    </div>
+                    <div className="rounded-lg border border-[#C8102E]/25 bg-[#FFF6F7] p-3">
+                      <p className="text-[11px] font-semibold text-[#A90D27]">Final Price (Incl. GST)</p>
+                      <p className="mt-1 text-base font-bold text-[#C8102E]">{money(Number(productForm.sellingPrice || 0) * (1 + Number(productForm.taxRate || 0) / 100))}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <footer className="flex flex-wrap justify-end gap-2 border-t border-[#E3E9EE] bg-[#FAFBFC] px-5 py-3">
+              <button
+                type="button"
+                onClick={closeProductModal}
+                disabled={savingProduct || deletingProduct}
+                className="h-9 rounded-md border border-[#CBD5E1] bg-white px-4 text-xs font-semibold text-[#526575] hover:bg-[#F1F5F8] disabled:opacity-50"
+              >
+                Close
+              </button>
+              {modalMode === "edit" && (
+                <button
+                  type="button"
+                  onClick={() => void saveProduct()}
+                  disabled={detailLoading || savingProduct || deletingProduct || uploadingImage}
+                  className="inline-flex h-9 items-center gap-2 rounded-md bg-[#C8102E] px-4 text-xs font-semibold text-white shadow-sm hover:bg-[#A90D27] disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  <Save size={14} />
+                  {uploadingImage ? "Uploading Image..." : savingProduct ? "Saving..." : "Save Changes"}
+                </button>
+              )}
+            </footer>
+          </section>
+        </div>
+      )}
     </main>
   );
 }
