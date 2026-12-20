@@ -7615,3 +7615,38 @@ body main .fortuna-header-white * {
     font-size: 24px;
   }
 }
+
+
+/* =========================================
+   PRICING MANAGEMENT - KPI CARD TEXT FIX
+   Fortuna Connect Hub
+========================================= */
+
+.pricing-kpi-card {
+  color: #ffffff !important;
+}
+
+/* KPI Title */
+.pricing-kpi-card p,
+.pricing-kpi-card h3,
+.pricing-kpi-card h2,
+.pricing-kpi-card span,
+.pricing-kpi-card strong {
+  color: #ffffff !important;
+}
+
+/* KPI Numbers */
+.pricing-kpi-card h3 {
+  color: #ffffff !important;
+}
+
+/* KPI Icons */
+.pricing-kpi-card svg {
+  color: #ffffff !important;
+  stroke: #ffffff !important;
+}
+
+/* Decorative elements */
+.pricing-kpi-card .pointer-events-none {
+  color: inherit !important;
+}
