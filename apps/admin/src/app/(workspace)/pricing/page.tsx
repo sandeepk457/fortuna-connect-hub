@@ -1,754 +1,241 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
-
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDownToLine,
-  CalendarDays,
-  CheckCircle2,
-  CirclePlus,
-  Download,
-  Edit3,
-  History,
-  IndianRupee,
-  Layers3,
-  Package,
-  RefreshCw,
-  Save,
-  Search,
-  SlidersHorizontal,
-  Trash2,
-  Upload,
-  X,
+  ArrowDownToLine, CalendarDays, CheckCircle2, CirclePlus, Download,
+  Edit3, History, IndianRupee, Layers3, Package, RefreshCw, Save,
+  Search, SlidersHorizontal, Trash2, Upload, X,
 } from "lucide-react";
 
-// ============================================================
-// 1. TYPES
-// ============================================================
-
-type PricingStatus =
-  | "Published"
-  | "Draft"
-  | "Scheduled"
-  | "Expired";
-
-type Tab =
-  | "All Pricing"
-  | "Published"
-  | "Draft"
-  | "Scheduled"
-  | "Expired";
-
-type Slab = {
-  minQty: string;
-  maxQty: string;
-  price: string;
-};
-
+type PricingStatus = "Published" | "Draft" | "Scheduled" | "Expired";
+type Tab = "All Pricing" | PricingStatus;
+type Slab = { id?: string; minQty: string; maxQty: string; price: string };
 type PricingRecord = {
-  id: string;
-  sku: string;
-  product: string;
-  category: string;
-  mrp: number;
-  sellingPrice: number;
-  taxRate: number;
-  effectiveFrom: string;
-  effectiveTo: string;
-  status: PricingStatus;
-  slabs: Slab[];
+  id: string; productId: string; sku: string; product: string; category: string;
+  mrp: number; sellingPrice: number; taxRate: number; effectiveFrom: string;
+  effectiveTo: string; status: PricingStatus; slabs: Slab[];
 };
-
+type ProductOption = { id: string; sku: string; name: string; category: string; mrp: number; sellingPrice: number; tax: number };
 type PricingForm = {
-  productId: string;
-  sku: string;
-  product: string;
-  category: string;
-  mrp: string;
-  sellingPrice: string;
-  taxRate: string;
-  effectiveFrom: string;
-  effectiveTo: string;
-  status: PricingStatus;
-  slabs: Slab[];
+  productId: string; sku: string; product: string; category: string; mrp: string;
+  sellingPrice: string; taxRate: string; effectiveFrom: string; effectiveTo: string;
+  status: PricingStatus; slabs: Slab[];
 };
+type ImportPreview = { totalRows: number; validRows: number; invalidRows: number; records: unknown[]; errors: unknown[]; canImport: boolean };
+type ApiEnvelope<T> = { success?: boolean; message?: string; data?: T; meta?: { pagination?: { total?: number; totalPages?: number } } };
 
-// ============================================================
-// 2. SAMPLE PRICING DATA
-// ============================================================
-
-const initialRecords: PricingRecord[] = [
-  {
-    id: "PRC-0001",
-    sku: "PEP-330",
-    product: "Pepsi Cola 330 ml Can",
-    category: "Cola",
-    mrp: 40,
-    sellingPrice: 35,
-    taxRate: 40,
-    effectiveFrom: "2026-12-01",
-    effectiveTo: "2027-03-31",
-    status: "Published",
-    slabs: [
-      { minQty: "1", maxQty: "11", price: "35.00" },
-      { minQty: "12", maxQty: "47", price: "33.50" },
-      { minQty: "48", maxQty: "", price: "32.00" },
-    ],
-  },
-  {
-    id: "PRC-0002",
-    sku: "PEP-500",
-    product: "Pepsi Cola 500 ml Bottle",
-    category: "Cola",
-    mrp: 50,
-    sellingPrice: 40,
-    taxRate: 40,
-    effectiveFrom: "2026-12-15",
-    effectiveTo: "2027-03-31",
-    status: "Draft",
-    slabs: [
-      { minQty: "1", maxQty: "23", price: "40.00" },
-      { minQty: "24", maxQty: "", price: "38.00" },
-    ],
-  },
-  {
-    id: "PRC-0003",
-    sku: "MD-750",
-    product: "Mountain Dew 750 ml Bottle",
-    category: "Citrus",
-    mrp: 60,
-    sellingPrice: 45,
-    taxRate: 40,
-    effectiveFrom: "2026-12-20",
-    effectiveTo: "2027-02-28",
-    status: "Scheduled",
-    slabs: [
-      { minQty: "1", maxQty: "11", price: "45.00" },
-      { minQty: "12", maxQty: "", price: "42.00" },
-    ],
-  },
-  {
-    id: "PRC-0004",
-    sku: "7UP-250",
-    product: "7UP 250 ml Can",
-    category: "Lemon-lime",
-    mrp: 30,
-    sellingPrice: 25,
-    taxRate: 40,
-    effectiveFrom: "2026-10-01",
-    effectiveTo: "2026-11-30",
-    status: "Expired",
-    slabs: [
-      { minQty: "1", maxQty: "", price: "25.00" },
-    ],
-  },
-];
-
-// ============================================================
-// 3. SAMPLE PRODUCT DATA
-// ============================================================
-
-const products = [
-  {
-    id: "p1",
-    sku: "PEP-330",
-    name: "Pepsi Cola 330 ml Can",
-    category: "Cola",
-    mrp: 40,
-    tax: 40,
-  },
-  {
-    id: "p2",
-    sku: "PEP-500",
-    name: "Pepsi Cola 500 ml Bottle",
-    category: "Cola",
-    mrp: 50,
-    tax: 40,
-  },
-  {
-    id: "p3",
-    sku: "MD-750",
-    name: "Mountain Dew 750 ml Bottle",
-    category: "Citrus",
-    mrp: 60,
-    tax: 40,
-  },
-  {
-    id: "p4",
-    sku: "7UP-250",
-    name: "7UP 250 ml Can",
-    category: "Lemon-lime",
-    mrp: 30,
-    tax: 40,
-  },
-  {
-    id: "p5",
-    sku: "MIR-500",
-    name: "Mirinda Orange 500 ml Bottle",
-    category: "Orange",
-    mrp: 50,
-    tax: 40,
-  },
-];
-
-// ============================================================
-// 4. SHARED CONSTANTS & HELPERS
-// ============================================================
-
-const field =
-  "h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#263746] outline-none transition focus:border-[#005F99] focus:ring-2 focus:ring-[#005F99]/10 disabled:bg-[#F4F6F8]";
-
-const money = (value: number) =>
-  new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 2,
-  }).format(value || 0);
-
+const API = "/api/backend";
+const field = "h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#263746] outline-none transition focus:border-[#005F99] focus:ring-2 focus:ring-[#005F99]/10 disabled:bg-[#F4F6F8]";
+const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value || 0);
 const today = new Date().toISOString().slice(0, 10);
-
 const emptyForm: PricingForm = {
-  productId: "",
-  sku: "",
-  product: "",
-  category: "",
-  mrp: "",
-  sellingPrice: "",
-  taxRate: "40",
-  effectiveFrom: today,
-  effectiveTo: "",
-  status: "Draft",
-  slabs: [
-    {
-      minQty: "1",
-      maxQty: "",
-      price: "",
-    },
-  ],
+  productId: "", sku: "", product: "", category: "", mrp: "", sellingPrice: "", taxRate: "0",
+  effectiveFrom: today, effectiveTo: "", status: "Draft", slabs: [{ minQty: "1", maxQty: "", price: "" }],
 };
 
-// ============================================================
-// 5. MAIN COMPONENT
-// ============================================================
+function unwrap<T>(json: ApiEnvelope<T> | T): T {
+  if (json && typeof json === "object" && "data" in json) return (json as ApiEnvelope<T>).data as T;
+  return json as T;
+}
+function dateOnly(value: unknown): string {
+  if (!value) return "";
+  const s = String(value);
+  return s.length >= 10 ? s.slice(0, 10) : s;
+}
+function normalizePricing(raw: any): PricingRecord {
+  return {
+    id: String(raw.id ?? raw.pricing_code ?? ""), productId: String(raw.product_id ?? raw.productId ?? ""),
+    sku: String(raw.sku ?? ""), product: String(raw.product ?? raw.product_name ?? ""),
+    category: String(raw.category ?? "Uncategorised"), mrp: Number(raw.mrp ?? 0),
+    sellingPrice: Number(raw.sellingPrice ?? raw.selling_price ?? 0), taxRate: Number(raw.taxRate ?? raw.tax_rate ?? 0),
+    effectiveFrom: dateOnly(raw.effectiveFrom ?? raw.effective_from), effectiveTo: dateOnly(raw.effectiveTo ?? raw.effective_to),
+    status: (raw.status ?? "Draft") as PricingStatus,
+    slabs: Array.isArray(raw.slabs) ? raw.slabs.map((slab: any) => ({ id: slab.id, minQty: String(slab.minQty ?? slab.min_qty ?? 1), maxQty: slab.maxQty == null ? "" : String(slab.maxQty), price: String(slab.price ?? slab.unitPrice ?? slab.unit_price ?? "") })) : [],
+  };
+}
+function normalizeProduct(raw: any): ProductOption {
+  return {
+    id: String(raw.id ?? ""), sku: String(raw.sku ?? ""), name: String(raw.name ?? raw.product ?? ""),
+    category: String(raw.category ?? raw.category_name ?? ""),
+    // Product Master currently has no dedicated MRP column. Use its selling_price as the default MRP.
+    mrp: Number(raw.mrp ?? raw.selling_price ?? raw.sellingPrice ?? 0),
+    sellingPrice: Number(raw.selling_price ?? raw.sellingPrice ?? 0),
+    tax: Number(raw.tax_rate ?? raw.taxRate ?? 0),
+  };
+}
+async function apiRequest<T>(path: string, init?: RequestInit): Promise<{ data: T; meta?: ApiEnvelope<T>["meta"]; message?: string }> {
+  const response = await fetch(`${API}${path}`, { ...init, cache: "no-store", headers: { ...(init?.body instanceof FormData ? {} : { "Content-Type": "application/json" }), ...(init?.headers ?? {}) } });
+  const contentType = response.headers.get("content-type") ?? "";
+  if (!response.ok) {
+    let message = `Request failed (${response.status})`;
+    if (contentType.includes("application/json")) { const body = await response.json().catch(() => null); message = body?.message ?? body?.error ?? message; }
+    else message = (await response.text().catch(() => "")) || message;
+    throw new Error(message);
+  }
+  if (contentType.includes("application/json")) {
+    const json = await response.json() as ApiEnvelope<T>;
+    return { data: unwrap(json), meta: json?.meta, message: json?.message };
+  }
+  return { data: (await response.blob()) as T };
+}
 
 export default function PricingManagementPage() {
-
-  // ----------------------------------------------------------
-  // 5.1 Component State
-  // ----------------------------------------------------------
-
-  const [records, setRecords] =
-    useState<PricingRecord[]>(initialRecords);
-
+  const [records, setRecords] = useState<PricingRecord[]>([]);
+  const [productOptions, setProductOptions] = useState<ProductOption[]>([]);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All Categories");
-
   const [tab, setTab] = useState<Tab>("All Pricing");
-
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
   const [modalOpen, setModalOpen] = useState(false);
-
-  const [editingId, setEditingId] =
-    useState<string | null>(null);
-
-  const [form, setForm] =
-    useState<PricingForm>(emptyForm);
-
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [form, setForm] = useState<PricingForm>(emptyForm);
   const [notice, setNotice] = useState("");
   const [importSummary, setImportSummary] = useState("");
-
+  const [importPreview, setImportPreview] = useState<ImportPreview | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // ----------------------------------------------------------
-  // 5.2 Category Options
-  // ----------------------------------------------------------
+  const loadData = useCallback(async () => {
+    setLoading(true); setError("");
+    try {
+      const [pricingPages, productResponse] = await Promise.all([
+        (async () => {
+          const all: PricingRecord[] = []; let current = 1; let totalPages = 1;
+          do {
+            const result = await apiRequest<any[]>(`/pricing?page=${current}&limit=100`);
+            const rows = Array.isArray(result.data) ? result.data : [];
+            all.push(...rows.map(normalizePricing));
+            totalPages = Number(result.meta?.pagination?.totalPages ?? 1);
+            current += 1;
+          } while (current <= totalPages && current <= 100);
+          return all;
+        })(),
+        apiRequest<any>("/products?page=1&limit=100"),
+      ]);
+      const productRows = Array.isArray(productResponse.data) ? productResponse.data : Array.isArray((productResponse.data as any)?.products) ? (productResponse.data as any).products : Array.isArray((productResponse.data as any)?.rows) ? (productResponse.data as any).rows : [];
+      setRecords(pricingPages);
+      setProductOptions(productRows.map(normalizeProduct).filter((p: ProductOption) => p.id && p.sku));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to load pricing data");
+    } finally { setLoading(false); }
+  }, []);
+  useEffect(() => { void loadData(); }, [loadData]);
 
-  const categories = useMemo(
-    () => [
-      "All Categories",
-      ...Array.from(
-        new Set(records.map((record) => record.category))
-      ),
-    ],
-    [records]
-  );
+  const categories = useMemo(() => ["All Categories", ...Array.from(new Set(records.map((r) => r.category).filter(Boolean)))], [records]);
+  const filtered = useMemo(() => records.filter((record) => {
+    const q = search.trim().toLowerCase();
+    const matchesSearch = !q || [record.id, record.sku, record.product, record.category].some((v) => v.toLowerCase().includes(q));
+    return matchesSearch && (category === "All Categories" || record.category === category) && (tab === "All Pricing" || record.status === tab);
+  }), [records, search, category, tab]);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const visible = filtered.slice((page - 1) * pageSize, page * pageSize);
+  const published = records.filter((r) => r.status === "Published").length;
+  const drafts = records.filter((r) => r.status === "Draft").length;
+  const scheduled = records.filter((r) => r.status === "Scheduled").length;
+  const expired = records.filter((r) => r.status === "Expired").length;
 
-  // ----------------------------------------------------------
-  // 5.3 Search, Category & Status Filtering
-  // ----------------------------------------------------------
-
-  const filtered = useMemo(() => {
-    return records.filter((record) => {
-      const query = search.trim().toLowerCase();
-
-      const matchesSearch =
-        !query ||
-        [
-          record.sku,
-          record.product,
-          record.id,
-          record.category,
-        ].some((value) =>
-          value.toLowerCase().includes(query)
-        );
-
-      const matchesCategory =
-        category === "All Categories" ||
-        record.category === category;
-
-      const matchesTab =
-        tab === "All Pricing" ||
-        record.status === tab;
-
-      return (
-        matchesSearch &&
-        matchesCategory &&
-        matchesTab
-      );
-    });
-  }, [records, search, category, tab]);
-
-  // ----------------------------------------------------------
-  // 5.4 Pagination
-  // ----------------------------------------------------------
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filtered.length / pageSize)
-  );
-
-  const visible = filtered.slice(
-    (page - 1) * pageSize,
-    page * pageSize
-  );
-
-  // ----------------------------------------------------------
-  // 5.5 KPI Calculations
-  // ----------------------------------------------------------
-
-  const published = records.filter(
-    (record) => record.status === "Published"
-  ).length;
-
-  const drafts = records.filter(
-    (record) => record.status === "Draft"
-  ).length;
-
-  const scheduled = records.filter(
-    (record) => record.status === "Scheduled"
-  ).length;
-
-  // ==========================================================
-  // 6. FORM HANDLERS
-  // ==========================================================
-
-  function openCreate() {
-    setEditingId(null);
-
-    setForm({
-      ...emptyForm,
-      effectiveFrom: today,
-    });
-
-    setModalOpen(true);
-    setNotice("");
-  }
-
+  function openCreate() { setEditingId(null); setForm({ ...emptyForm, effectiveFrom: today }); setNotice(""); setModalOpen(true); }
   function openEdit(record: PricingRecord) {
     setEditingId(record.id);
-
-    setForm({
-      productId: "",
-      sku: record.sku,
-      product: record.product,
-      category: record.category,
-      mrp: String(record.mrp),
-      sellingPrice: String(record.sellingPrice),
-      taxRate: String(record.taxRate),
-      effectiveFrom: record.effectiveFrom,
-      effectiveTo: record.effectiveTo,
-      status: record.status,
-      slabs: record.slabs.map((slab) => ({
-        ...slab,
-      })),
-    });
-
-    setModalOpen(true);
-    setNotice("");
+    setForm({ productId: record.productId, sku: record.sku, product: record.product, category: record.category, mrp: String(record.mrp), sellingPrice: String(record.sellingPrice), taxRate: String(record.taxRate), effectiveFrom: record.effectiveFrom, effectiveTo: record.effectiveTo, status: record.status, slabs: record.slabs.length ? record.slabs.map((s) => ({ ...s })) : [{ minQty: "1", maxQty: "", price: String(record.sellingPrice) }] });
+    setNotice(""); setModalOpen(true);
   }
-
   function selectProduct(productId: string) {
-    const selectedProduct = products.find(
-      (product) => product.id === productId
-    );
-
-    if (!selectedProduct) {
-      setForm((current) => ({
-        ...current,
-        productId: "",
-        sku: "",
-        product: "",
-        category: "",
-        mrp: "",
-        taxRate: "40",
-      }));
-
-      return;
-    }
-
-    setForm((current) => ({
-      ...current,
+    const p = productOptions.find((item) => item.id === productId);
+    if (!p) { setForm((v) => ({ ...v, productId: "", sku: "", product: "", category: "", mrp: "", taxRate: "0" })); return; }
+    setForm((v) => ({
+      ...v,
       productId,
-      sku: selectedProduct.sku,
-      product: selectedProduct.name,
-      category: selectedProduct.category,
-      mrp: String(selectedProduct.mrp),
-      taxRate: String(selectedProduct.tax),
-      sellingPrice:
-        current.sellingPrice ||
-        String(selectedProduct.mrp),
-      slabs: current.slabs.map((slab, index) =>
-        index === 0
-          ? {
-              ...slab,
-              price:
-                current.sellingPrice ||
-                String(selectedProduct.mrp),
-            }
-          : slab
-      ),
+      sku: p.sku,
+      product: p.name,
+      category: p.category,
+      mrp: String(p.mrp),
+      sellingPrice: String(p.sellingPrice),
+      taxRate: String(p.tax),
+      slabs: v.slabs.map((s, i) => i === 0 ? { ...s, price: String(p.sellingPrice) } : s),
     }));
   }
+  function updateSlab(index: number, key: keyof Slab, value: string) { setForm((v) => ({ ...v, slabs: v.slabs.map((s, i) => i === index ? { ...s, [key]: value } : s) })); }
+  function addSlab() { setForm((v) => ({ ...v, slabs: [...v.slabs, { minQty: "", maxQty: "", price: "" }] })); }
+  function removeSlab(index: number) { setForm((v) => ({ ...v, slabs: v.slabs.length > 1 ? v.slabs.filter((_, i) => i !== index) : v.slabs })); }
 
-  // ==========================================================
-  // 7. QUANTITY SLAB HANDLERS
-  // ==========================================================
-
-  function updateSlab(
-    index: number,
-    key: keyof Slab,
-    value: string
-  ) {
-    setForm((current) => ({
-      ...current,
-      slabs: current.slabs.map((slab, slabIndex) =>
-        slabIndex === index
-          ? {
-              ...slab,
-              [key]: value,
-            }
-          : slab
-      ),
-    }));
+  async function savePricing(status: PricingStatus = form.status) {
+    if (!form.productId || !form.mrp || !form.sellingPrice || !form.effectiveFrom) { setNotice("Please select a product and complete MRP, selling price and effective from date."); return; }
+    if (Number(form.mrp) < 0 || Number(form.sellingPrice) < 0 || Number(form.sellingPrice) > Number(form.mrp)) { setNotice("Enter valid prices. Selling price cannot exceed MRP."); return; }
+    if (form.effectiveTo && form.effectiveTo < form.effectiveFrom) { setNotice("Effective To date cannot be earlier than Effective From date."); return; }
+    if (form.slabs.some((s) => !s.minQty || !s.price || Number(s.minQty) < 1 || (s.maxQty && Number(s.maxQty) < Number(s.minQty)) || Number(s.price) < 0)) { setNotice("Please enter valid quantity ranges and unit prices for every slab."); return; }
+    const sorted = [...form.slabs].sort((a, b) => Number(a.minQty) - Number(b.minQty));
+    for (let i = 1; i < sorted.length; i++) { if (!sorted[i - 1].maxQty || Number(sorted[i].minQty) <= Number(sorted[i - 1].maxQty)) { setNotice("Quantity slabs must not overlap. Add a maximum quantity before the next slab."); return; } }
+    const payload = { productId: form.productId, mrp: Number(form.mrp), sellingPrice: Number(form.sellingPrice), taxRate: Number(form.taxRate || 0), effectiveFrom: form.effectiveFrom, effectiveTo: form.effectiveTo || null, status, slabs: sorted.map((s) => ({ minQty: Number(s.minQty), maxQty: s.maxQty ? Number(s.maxQty) : null, price: Number(s.price) })) };
+    setSaving(true); setNotice("");
+    try {
+      await apiRequest(editingId ? `/pricing/${editingId}` : "/pricing", { method: editingId ? "PUT" : "POST", body: JSON.stringify(payload) });
+      setModalOpen(false); setImportSummary(editingId ? "Pricing record updated successfully." : "Pricing record created successfully."); await loadData();
+    } catch (err) { setNotice(err instanceof Error ? err.message : "Unable to save pricing record"); }
+    finally { setSaving(false); }
   }
-
-  function addSlab() {
-    setForm((current) => ({
-      ...current,
-      slabs: [
-        ...current.slabs,
-        {
-          minQty: "",
-          maxQty: "",
-          price: "",
-        },
-      ],
-    }));
+  async function changeStatus(record: PricingRecord, status: PricingStatus) {
+    setError("");
+    try { await apiRequest(`/pricing/${record.id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }); setImportSummary(`Pricing ${record.id} status updated to ${status}.`); await loadData(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Unable to update status"); }
   }
-
-  function removeSlab(index: number) {
-    setForm((current) => ({
-      ...current,
-      slabs:
-        current.slabs.length > 1
-          ? current.slabs.filter(
-              (_, slabIndex) => slabIndex !== index
-            )
-          : current.slabs,
-    }));
+  async function deleteRecord(record: PricingRecord) {
+    if (!window.confirm(`Delete pricing ${record.id} for ${record.sku}?`)) return;
+    setError("");
+    try { await apiRequest(`/pricing/${record.id}`, { method: "DELETE" }); setImportSummary(`Pricing ${record.id} deleted successfully.`); await loadData(); }
+    catch (err) { setError(err instanceof Error ? err.message : "Unable to delete pricing record"); }
   }
-
-  // ==========================================================
-  // 8. SAVE PRICING
-  // ==========================================================
-
-  function savePricing(
-    status: PricingStatus = form.status
-  ) {
-    if (
-      !form.sku ||
-      !form.product ||
-      !form.mrp ||
-      !form.sellingPrice ||
-      !form.effectiveFrom
-    ) {
-      setNotice(
-        "Please complete product, MRP, selling price and effective from date."
-      );
-
-      return;
-    }
-
-    if (
-      Number(form.sellingPrice) < 0 ||
-      Number(form.mrp) < 0 ||
-      Number(form.sellingPrice) > Number(form.mrp)
-    ) {
-      setNotice(
-        "Enter valid prices. Selling price cannot exceed MRP."
-      );
-
-      return;
-    }
-
-    if (
-      form.slabs.some(
-        (slab) =>
-          !slab.minQty ||
-          !slab.price ||
-          Number(slab.minQty) < 1 ||
-          Number(slab.price) < 0
-      )
-    ) {
-      setNotice(
-        "Please enter valid minimum quantity and price for every slab."
-      );
-
-      return;
-    }
-
-    const record: PricingRecord = {
-      id:
-        editingId ||
-        `PRC-${String(Date.now()).slice(-6)}`,
-      sku: form.sku,
-      product: form.product,
-      category: form.category,
-      mrp: Number(form.mrp),
-      sellingPrice: Number(form.sellingPrice),
-      taxRate: Number(form.taxRate || 0),
-      effectiveFrom: form.effectiveFrom,
-      effectiveTo: form.effectiveTo,
-      status,
-      slabs: form.slabs.map((slab) => ({
-        ...slab,
-      })),
-    };
-
-    setRecords((current) =>
-      editingId
-        ? current.map((item) =>
-            item.id === editingId ? record : item
-          )
-        : [record, ...current]
-    );
-
-    setModalOpen(false);
-    setNotice("");
+  function csvCell(value: unknown) { return `"${String(value ?? "").replace(/"/g, '""')}"`; }
+  function downloadCsv(filename: string, csv: string) {
+    const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" }));
+    const link = document.createElement("a"); link.href = url; link.download = filename; link.click(); URL.revokeObjectURL(url);
   }
-
-  // ==========================================================
-  // 9. STATUS & DELETE HANDLERS
-  // ==========================================================
-
-  function changeStatus(
-    record: PricingRecord,
-    status: PricingStatus
-  ) {
-    setRecords((current) =>
-      current.map((item) =>
-        item.id === record.id
-          ? {
-              ...item,
-              status,
-            }
-          : item
-      )
-    );
-  }
-
-  function deleteRecord(record: PricingRecord) {
-    if (
-      !window.confirm(
-        `Delete pricing ${record.id} for ${record.sku}?`
-      )
-    ) {
-      return;
-    }
-
-    setRecords((current) =>
-      current.filter(
-        (item) => item.id !== record.id
-      )
-    );
-  }
-
-  // ==========================================================
-  // 10. CSV EXPORT & IMPORT TEMPLATE
-  // ==========================================================
-
   function exportCsv() {
-    const headers = [
-      "Pricing ID",
-      "SKU",
-      "Product",
-      "Category",
-      "MRP",
-      "Selling Price",
-      "Tax Rate",
-      "Effective From",
-      "Effective To",
-      "Status",
-      "Quantity Slabs",
-    ];
-
-    const rows = filtered.map((record) => [
-      record.id,
-      record.sku,
-      record.product,
-      record.category,
-      record.mrp,
-      record.sellingPrice,
-      record.taxRate,
-      record.effectiveFrom,
-      record.effectiveTo,
-      record.status,
-      record.slabs
-        .map(
-          (slab) =>
-            `${slab.minQty}-${slab.maxQty || "+"}: ${slab.price}`
-        )
-        .join(" | "),
-    ]);
-
-    const csv = [headers, ...rows]
-      .map((row) =>
-        row
-          .map(
-            (value) =>
-              `"${String(value ?? "").replace(/"/g, '""')}"`
-          )
-          .join(",")
-      )
-      .join("\r\n");
-
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF" + csv], {
-        type: "text/csv;charset=utf-8;",
-      })
-    );
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "fortuna-pricing-catalogue.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
+    const headers = ["Pricing ID", "SKU", "Product", "Category", "MRP", "Selling Price", "Tax Rate", "Effective From", "Effective To", "Status", "Quantity Slabs"];
+    const rows = filtered.map((r) => [r.id, r.sku, r.product, r.category, r.mrp, r.sellingPrice, r.taxRate, r.effectiveFrom, r.effectiveTo, r.status, r.slabs.map((s) => `${s.minQty}-${s.maxQty || "+"}: ${s.price}`).join(" | ")]);
+    downloadCsv("fortuna-pricing-catalogue.csv", [headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n"));
   }
-
-  function downloadTemplate() {
-    const csv =
-      "SKU,Product Name,MRP,Selling Price,Tax Rate,Effective From,Effective To,Min Qty,Max Qty,Slab Price,Status\r\n" +
-      "PEP-330,Pepsi Cola 330 ml Can,40,35,40,2026-12-20,2027-03-31,1,11,35,Draft";
-
-    const url = URL.createObjectURL(
-      new Blob(["\uFEFF" + csv], {
-        type: "text/csv;charset=utf-8;",
-      })
-    );
-
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = "fortuna-pricing-import-template.csv";
-    link.click();
-
-    URL.revokeObjectURL(url);
+  async function downloadTemplate() {
+    try {
+      const response = await fetch(`${API}/pricing/import/template`, { cache: "no-store" });
+      if (!response.ok) throw new Error("Unable to download import template");
+      const blob = await response.blob(); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "Fortuna_Pricing_Import_Template.csv"; a.click(); URL.revokeObjectURL(url);
+    } catch (err) { setError(err instanceof Error ? err.message : "Template download failed"); }
   }
-
-  function importCsv(file?: File) {
+  async function importCsv(file?: File) {
     if (!file) return;
-
-    setImportSummary(
-      `Selected ${file.name}. CSV validation and database import will be enabled with the backend integration.`
-    );
+    setImporting(true); setImportPreview(null); setError(""); setImportSummary("");
+    try {
+      const formData = new FormData(); formData.append("file", file);
+      const result = await apiRequest<ImportPreview>("/pricing/import/preview", { method: "POST", body: formData });
+      setImportPreview(result.data); setImportSummary(`Import preview ready for ${file.name}. Review validation results before confirming.`);
+    } catch (err) { setError(err instanceof Error ? err.message : "Import preview failed"); }
+    finally { setImporting(false); if (fileInputRef.current) fileInputRef.current.value = ""; }
   }
-
-  // ==========================================================
-  // 11. RESET FILTERS
-  // ==========================================================
-
-  function resetFilters() {
-    setSearch("");
-    setCategory("All Categories");
-    setTab("All Pricing");
-    setPage(1);
+  async function confirmImport() {
+    if (!importPreview?.canImport || !importPreview.records?.length) return;
+    setImporting(true); setError("");
+    try {
+      const result = await apiRequest<any>("/pricing/import/confirm", { method: "POST", body: JSON.stringify({ records: importPreview.records }) });
+      setImportSummary(result.message || "Pricing import completed successfully."); setImportPreview(null); await loadData();
+    } catch (err) { setError(err instanceof Error ? err.message : "Pricing import failed"); }
+    finally { setImporting(false); }
   }
-
-  // ==========================================================
-  // 12. KPI CARD DATA
-  // ==========================================================
+  function resetFilters() { setSearch(""); setCategory("All Categories"); setTab("All Pricing"); setPage(1); }
 
   const kpis = [
-    {
-      title: "Total Price Lists",
-      value: records.length,
-      description: "Pricing records created",
-      icon: Layers3,
-      bg: "bg-[#C8102E]",
-    },
-    {
-      title: "Published Pricing",
-      value: published,
-      description: "Live on connected channel",
-      icon: CheckCircle2,
-      bg: "bg-[#005F99]",
-    },
-    {
-      title: "Draft Changes",
-      value: drafts,
-      description: "Awaiting review or publish",
-      icon: Edit3,
-      bg: "bg-[#A92D45]",
-    },
-    {
-      title: "Scheduled Pricing",
-      value: scheduled,
-      description: "Effective on a future date",
-      icon: CalendarDays,
-      bg: "bg-[#087BAA]",
-    },
+    { title: "Total Price Lists", value: records.length, description: "Pricing records created", icon: Layers3, bg: "bg-[#C8102E]" },
+    { title: "Published Pricing", value: published, description: "Live on connected channel", icon: CheckCircle2, bg: "bg-[#005F99]" },
+    { title: "Draft Changes", value: drafts, description: "Awaiting review or publish", icon: Edit3, bg: "bg-[#A92D45]" },
+    { title: "Scheduled Pricing", value: scheduled, description: "Effective on a future date", icon: CalendarDays, bg: "bg-[#087BAA]" },
   ];
-
-  const tabs: {
-    label: Tab;
-    count: number;
-  }[] = [
-    {
-      label: "All Pricing",
-      count: records.length,
-    },
-    {
-      label: "Published",
-      count: published,
-    },
-    {
-      label: "Draft",
-      count: drafts,
-    },
-    {
-      label: "Scheduled",
-      count: scheduled,
-    },
-    {
-      label: "Expired",
-      count: records.filter(
-        (record) => record.status === "Expired"
-      ).length,
-    },
+  const tabs: { label: Tab; count: number }[] = [
+    { label: "All Pricing", count: records.length }, { label: "Published", count: published },
+    { label: "Draft", count: drafts }, { label: "Scheduled", count: scheduled }, { label: "Expired", count: expired },
   ];
 
   // ==========================================================
@@ -783,11 +270,7 @@ export default function PricingManagementPage() {
 
           <button
             type="button"
-            onClick={() => {
-              setSearch("");
-              setCategory("All Categories");
-              setTab("All Pricing");
-            }}
+            onClick={loadData}
             className="inline-flex h-9 items-center gap-2 rounded-md border border-[#CBD5E1] bg-white px-3 text-xs font-semibold text-[#34495A] shadow-sm transition hover:border-[#005F99] hover:bg-[#F1F8FC]"
           >
             <RefreshCw size={14} />
@@ -847,10 +330,19 @@ export default function PricingManagementPage() {
           IMPORT MESSAGE
       ------------------------------------------------------ */}
 
-      {importSummary && (
-        <div className="flex items-start justify-between gap-3 rounded-lg border border-[#B8D9EA] bg-[#F1F8FC] px-4 py-3 text-xs text-[#005F99]">
+      {(error || importSummary) && (
+        <div className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-xs ${error ? "border-red-200 bg-red-50 text-red-700" : "border-[#B8D9EA] bg-[#F1F8FC] text-[#005F99]"}`}>
 
-          <span>{importSummary}</span>
+          <div className="min-w-0 flex-1">
+            <span>{error || importSummary}</span>
+            {importPreview && !error && (
+              <div className="mt-2 flex flex-wrap items-center gap-3">
+                <span>Rows: {importPreview.totalRows} · Valid: {importPreview.validRows} · Invalid: {importPreview.invalidRows}</span>
+                <button type="button" disabled={!importPreview.canImport || importing} onClick={() => void confirmImport()} className="rounded-md bg-[#005F99] px-3 py-1.5 font-semibold text-white disabled:opacity-40">{importing ? "Importing..." : "Confirm Import"}</button>
+              </div>
+            )}
+            {importPreview?.errors?.length ? <ul className="mt-2 list-inside list-disc">{importPreview.errors.slice(0,5).map((item, index) => <li key={index}>{typeof item === "string" ? item : JSON.stringify(item)}</li>)}</ul> : null}
+          </div>
 
           <button
             type="button"
@@ -1050,7 +542,9 @@ export default function PricingManagementPage() {
 
               <tbody className="divide-y divide-[#E5EBF0]">
 
-                {visible.length === 0 ? (
+                {loading ? (
+                  <tr><td colSpan={9} className="px-4 py-14 text-center text-xs text-[#71808D]">Loading pricing records...</td></tr>
+                ) : visible.length === 0 ? (
 
                   <tr>
                     <td
@@ -1510,7 +1004,7 @@ export default function PricingManagementPage() {
                           Choose a product from catalogue
                         </option>
 
-                        {products.map((product) => (
+                        {productOptions.map((product) => (
                           <option
                             key={product.id}
                             value={product.id}
@@ -1897,7 +1391,8 @@ export default function PricingManagementPage() {
 
               <button
                 type="button"
-                onClick={() => savePricing("Draft")}
+                disabled={saving}
+                onClick={() => void savePricing("Draft")}
                 className="inline-flex h-9 items-center gap-2 rounded-md border border-[#005F99] bg-white px-4 text-xs font-semibold text-[#005F99] hover:bg-[#F1F8FC]"
               >
                 <Save size={14} />
@@ -1906,8 +1401,9 @@ export default function PricingManagementPage() {
 
               <button
                 type="button"
+                disabled={saving}
                 onClick={() =>
-                  savePricing(
+                  void savePricing(
                     form.status === "Draft"
                       ? "Published"
                       : form.status

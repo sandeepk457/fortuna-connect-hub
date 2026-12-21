@@ -10,6 +10,7 @@ import { authRoutes } from "../modules/auth/auth.routes.js";
 import tenantsRoutes from "../modules/tenants/tenants.routes.js";
 import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
 import productsRoutes from "../modules/catalog/products/products.routes.js";
+import pricingRoutes from "../modules/commercial/pricing/pricing.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -140,5 +141,11 @@ console.log("✅ CATEGORY MASTER ROUTES REGISTERED");
 router.use("/products", productsRoutes);
 
 console.log("✅ PRODUCT MASTER ROUTES REGISTERED");
+
+// Pricing Management
+router.use("/pricing", pricingRoutes);
+
+console.log("✅ PRICING MANAGEMENT ROUTES REGISTERED");
+
 
 export default router;
