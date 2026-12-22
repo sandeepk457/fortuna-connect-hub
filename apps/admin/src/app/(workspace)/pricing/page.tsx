@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 
 type PricingStatus = "Published" | "Draft" | "Scheduled" | "Expired";
+type ApiEnvelope<T> = { data?: T; meta?: { [key: string]: unknown }; message?: string };
 type Tab = "All Pricing" | PricingStatus;
 type Slab = { id?: string; minQty: string; maxQty: string; price: string };
 type PricingRecord = {
@@ -21,9 +22,19 @@ type PricingForm = {
   sellingPrice: string; taxRate: string; effectiveFrom: string; effectiveTo: string;
   status: PricingStatus; slabs: Slab[];
 };
-type ImportPreview = { totalRows: number; validRows: number; invalidRows: number; records: unknown[]; errors: unknown[]; canImport: boolean };
-type ApiEnvelope<T> = { success?: boolean; message?: string; data?: T; meta?: { pagination?: { total?: number; totalPages?: number } } };
-
+type ImportPreview = {
+  totalRows: number;
+  validRows: number;
+  validRecords: number;
+  invalidRows: number;
+  records: unknown[];
+  errors: {
+    row: number;
+    sku: string;
+    errors: string[];
+  }[];
+  canImport: boolean;
+};
 const API = "/api/backend";
 const field = "h-9 w-full rounded-md border border-[#CBD5E1] bg-white px-3 text-xs text-[#263746] outline-none transition focus:border-[#005F99] focus:ring-2 focus:ring-[#005F99]/10 disabled:bg-[#F4F6F8]";
 const money = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value || 0);
@@ -109,7 +120,7 @@ export default function PricingManagementPage() {
             const result = await apiRequest<any[]>(`/pricing?page=${current}&limit=100`);
             const rows = Array.isArray(result.data) ? result.data : [];
             all.push(...rows.map(normalizePricing));
-            totalPages = Number(result.meta?.pagination?.totalPages ?? 1);
+            totalPages = Number((result.meta?.pagination as { totalPages?: number } | undefined)?.totalPages ?? 1);
             current += 1;
           } while (current <= totalPages && current <= 100);
           return all;
@@ -296,14 +307,14 @@ export default function PricingManagementPage() {
           </button>
 
           <input
-            ref={fileInputRef}
-            type="file"
-            accept=".csv,text/csv"
-            className="hidden"
-            onChange={(event) =>
-              importCsv(event.target.files?.[0])
-            }
-          />
+  ref={fileInputRef}
+  type="file"
+  accept=".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+  className="hidden"
+  onChange={(event) =>
+    importCsv(event.target.files?.[0])
+  }
+/>
 
           <button
             type="button"
