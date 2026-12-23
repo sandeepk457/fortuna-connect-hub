@@ -653,44 +653,41 @@ export default function PricingManagementPage() {
 
                       </td>
 
-                      <td className="px-3 py-4">
+                      
+<td className="px-3 py-4">
+  <div className="flex items-center gap-2">
+    <button
+      type="button"
+      title="Edit pricing"
+      onClick={() => openEdit(record)}
+      className="inline-flex items-center gap-1 text-xs font-bold hover:opacity-80"
+    >
+      <Edit3 size={13} color="#16804A" />
+      <span style={{ color: "#16804A" }}>Edit</span>
+    </button>
 
-                        <div className="flex items-center gap-2">
+    {record.status !== "Published" && (
+      <button
+        type="button"
+        onClick={() => changeStatus(record, "Published")}
+        className="text-xs font-bold"
+        style={{ color: "#005F99" }}
+      >
+        Publish
+      </button>
+    )}
 
-                          <button
-                            type="button"
-                            title="Edit pricing"
-                            onClick={() => openEdit(record)}
-                            className="inline-flex items-center gap-1 text-xs font-bold text-[#005F99] hover:text-[#C8102E]"
-                          >
-                            <Edit3 size={13} />
-                            Edit
-                          </button>
+    <button
+      type="button"
+      title="Delete pricing"
+      onClick={() => deleteRecord(record)}
+      className="inline-flex items-center"
+    >
+      <Trash2 size={13} color="#C8102E" />
+    </button>
+  </div>
+</td>
 
-                          {record.status !== "Published" && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                changeStatus(record, "Published")
-                              }
-                              className="text-xs font-bold text-[#16834A] hover:text-[#005F99]"
-                            >
-                              Publish
-                            </button>
-                          )}
-
-                          <button
-                            type="button"
-                            title="Delete pricing"
-                            onClick={() => deleteRecord(record)}
-                            className="inline-flex items-center text-[#C8102E] hover:text-[#970C23]"
-                          >
-                            <Trash2 size={13} />
-                          </button>
-
-                        </div>
-
-                      </td>
 
                     </tr>
 

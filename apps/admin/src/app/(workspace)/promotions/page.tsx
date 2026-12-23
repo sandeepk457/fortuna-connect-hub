@@ -604,7 +604,7 @@ const loadProducts = useCallback(async (term = "") => {
       )}
 
       {/* KPI CARDS */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="promotion-kpi-grid grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {statCards.map((card) => {
           const Icon = card.icon;
           return (
@@ -758,28 +758,70 @@ const loadProducts = useCallback(async (term = "") => {
                       {promotion.status}
                     </span>
                   </td>
-                  <td className="px-5 py-4">
-                    <div className="flex items-center justify-end gap-1">
-                      <button title="View" onClick={() => void openView(promotion)} className="rounded-lg p-2 text-slate-500 hover:bg-blue-50 hover:text-blue-600">
-                        <Eye size={16} />
-                      </button>
-                      <button title="Edit" onClick={() => openEdit(promotion)} className="rounded-lg p-2 text-slate-500 hover:bg-amber-50 hover:text-amber-600">
-                        <Pencil size={16} />
-                      </button>
-                      {promotion.status === "Active" ? (
-                        <button title="Pause" onClick={() => void changeStatus(promotion, "Paused")} className="rounded-lg p-2 text-slate-500 hover:bg-amber-50 hover:text-amber-600">
-                          <Pause size={16} />
-                        </button>
-                      ) : promotion.status === "Paused" ? (
-                        <button title="Activate" onClick={() => void changeStatus(promotion, "Active")} className="rounded-lg p-2 text-slate-500 hover:bg-emerald-50 hover:text-emerald-600">
-                          <Play size={16} />
-                        </button>
-                      ) : null}
-                      <button title="Delete" onClick={() => { setSelected(promotion); setError(""); setModal("delete"); }} className="rounded-lg p-2 text-slate-500 hover:bg-red-50 hover:text-red-600">
-                        <Trash2 size={16} />
-                      </button>
-                    </div>
-                  </td>
+                  
+
+<td className="px-5 py-4">
+  <div className="flex items-center justify-end gap-1">
+
+    {/* VIEW */}
+    <button
+      type="button"
+      title="View"
+      onClick={() => void openView(promotion)}
+      className="rounded-lg p-2 transition-colors hover:bg-blue-50"
+    >
+      <Eye size={16} color="#005F99" strokeWidth={2} />
+    </button>
+
+    {/* EDIT */}
+    <button
+      type="button"
+      title="Edit"
+      onClick={() => openEdit(promotion)}
+      className="rounded-lg p-2 transition-colors hover:bg-emerald-50"
+    >
+      <Pencil size={16} color="#16804A" strokeWidth={2} />
+    </button>
+
+    {/* PAUSE / ACTIVATE */}
+    {promotion.status === "Active" ? (
+      <button
+        type="button"
+        title="Pause"
+        onClick={() => void changeStatus(promotion, "Paused")}
+        className="rounded-lg p-2 transition-colors hover:bg-amber-50"
+      >
+        <Pause size={16} color="#D97706" strokeWidth={2} />
+      </button>
+    ) : promotion.status === "Paused" ? (
+      <button
+        type="button"
+        title="Activate"
+        onClick={() => void changeStatus(promotion, "Active")}
+        className="rounded-lg p-2 transition-colors hover:bg-emerald-50"
+      >
+        <Play size={16} color="#16804A" strokeWidth={2} />
+      </button>
+    ) : null}
+
+    {/* DELETE */}
+    <button
+      type="button"
+      title="Delete"
+      onClick={() => {
+        setSelected(promotion);
+        setError("");
+        setModal("delete");
+      }}
+      className="rounded-lg p-2 transition-colors hover:bg-red-50"
+    >
+      <Trash2 size={16} color="#C8102E" strokeWidth={2} />
+    </button>
+
+  </div>
+</td>
+
+
                 </tr>
               ))}
             </tbody>
@@ -904,23 +946,23 @@ const loadProducts = useCallback(async (term = "") => {
       {/* CREATE / EDIT MODAL */}
       {(modal === "create" || modal === "edit") && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-[2px]">
-          <div className="flex max-h-[94vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-6 py-4">
+          <div className="flex max-h-[94vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl border border-white/70 bg-white shadow-[0_25px_80px_rgba(45,25,45,0.25)]">
+            <div className="promotion-modal-header flex items-center justify-between border-b border-white/20 bg-gradient-to-r from-[#C8102E] via-[#9E1738] to-[#005F99] px-6 py-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-xl font-bold tracking-tight text-white">
                   {modal === "edit" ? "Edit Promotion" : "Create Promotion"}
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-sm text-white/85">
                   Configure offer details, validity and eligible products.
                 </p>
               </div>
-              <button onClick={() => setModal(null)} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100">
-                <X size={20} />
+              <button onClick={() => setModal(null)} className="rounded-lg p-2 text-white/90 transition hover:bg-white/15 hover:text-white">
+                <X size={21} />
               </button>
             </div>
 
-            <div className="overflow-y-auto p-6">
-              <div className="grid grid-cols-1 gap-4 rounded-xl border border-slate-200 bg-slate-50/40 p-4 md:grid-cols-2">
+            <div className="overflow-y-auto bg-gradient-to-br from-[#FFF8F9] via-white to-[#F2F8FC] p-6">
+              <div className="grid grid-cols-1 gap-4 rounded-xl border border-[#E8DCE0] bg-white/95 p-5 shadow-sm md:grid-cols-2">
                 <Field label="Promotion Name *">
                   <input value={form.name} onChange={(e) => updateForm("name", e.target.value)} placeholder="e.g. Summer Beverage Sale" className={promotionStyles.input} />
                 </Field>
@@ -933,9 +975,15 @@ const loadProducts = useCallback(async (term = "") => {
                   </select>
                 </Field>
 
-                <div className="md:col-span-2">
+                <div className="md:col-span-2 promotion-description-wrap">
                   <Field label="Description">
-                    <textarea value={form.description} onChange={(e) => updateForm("description", e.target.value)} rows={2} placeholder="Describe this promotion..." className={promotionStyles.input} />
+                    <textarea
+                      value={form.description}
+                      onChange={(e) => updateForm("description", e.target.value)}
+                      rows={3}
+                      placeholder="Describe this promotion..."
+                      className={`${promotionStyles.input} promotion-description-field`}
+                    />
                   </Field>
                 </div>
 
@@ -1050,12 +1098,19 @@ const loadProducts = useCallback(async (term = "") => {
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-200 bg-slate-50 px-6 py-4">
-              <button onClick={() => setModal(null)} className={promotionStyles.secondaryButton}>
+            <div className="flex justify-end gap-3 border-t border-[#E8DCE0] bg-gradient-to-r from-[#FFF5F6] to-[#F1F7FB] px-6 py-4">
+              <button
+                onClick={() => setModal(null)}
+                className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50"
+              >
                 Cancel
               </button>
-              <button disabled={saving} onClick={() => void savePromotion()} className={`${promotionStyles.primaryButton} disabled:cursor-not-allowed disabled:opacity-60`}>
-                {saving ? <Loader2 className="mr-2 inline animate-spin" size={16} /> : <CheckCircle2 className="mr-2 inline" size={16} />}
+              <button
+                disabled={saving}
+                onClick={() => void savePromotion()}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-[#C8102E] via-[#A5143C] to-[#005F99] px-6 py-2.5 text-sm font-semibold text-white shadow-md shadow-[#C8102E]/20 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-[#005F99]/25 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? <Loader2 className="animate-spin" size={17} /> : <CheckCircle2 size={17} />}
                 {modal === "edit" ? "Save Changes" : "Create Promotion"}
               </button>
             </div>
@@ -1152,6 +1207,31 @@ const loadProducts = useCallback(async (term = "") => {
         }
         .input::placeholder {
           color: #94a3b8;
+        }
+
+        :global(.promotions-offers-page .promotion-description-wrap),
+        :global(.promotions-offers-page .promotion-description-wrap label),
+        :global(.promotions-offers-page .promotion-description-wrap label span) {
+          background: transparent !important;
+          background-color: transparent !important;
+        }
+
+        :global(.promotions-offers-page textarea.promotion-description-field) {
+          display: block;
+          width: 100%;
+          min-height: 88px;
+          background: #ffffff !important;
+          color: #334155 !important;
+          border: 1px solid #d8dce5 !important;
+          border-radius: 10px !important;
+          resize: vertical;
+        }
+
+        :global(.promotions-offers-page textarea.promotion-description-field:focus) {
+          background: #ffffff !important;
+          border-color: #005f99 !important;
+          box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.10) !important;
+          outline: none;
         }
       `}</style>
     </div>

@@ -6774,41 +6774,48 @@ body {
 
 
 
+
 /* =====================================================
    FORTUNA PROMOTIONS & OFFERS — SIMS UI TYPOGRAPHY
    ===================================================== */
 
-/* KPI cards — Fortuna color palette */
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div:nth-child(1) {
+/* KPI cards — scoped ONLY to KPI grid */
+.promotions-offers-page .promotion-kpi-grid > div:nth-child(1) {
   background: #C8102E !important;
   border-color: #C8102E !important;
 }
 
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div:nth-child(2) {
+.promotions-offers-page .promotion-kpi-grid > div:nth-child(2) {
   background: #005F99 !important;
   border-color: #005F99 !important;
 }
 
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div:nth-child(3) {
+.promotions-offers-page .promotion-kpi-grid > div:nth-child(3) {
   background: #A52A45 !important;
   border-color: #A52A45 !important;
 }
 
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div:nth-child(4) {
+.promotions-offers-page .promotion-kpi-grid > div:nth-child(4) {
   background: #0786A5 !important;
   border-color: #0786A5 !important;
 }
 
 /* KPI labels and values */
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div > div p {
+.promotions-offers-page .promotion-kpi-grid > div > div p {
   color: #FFFFFF !important;
 }
 
 /* KPI icon containers */
-.promotions-offers-page .grid.grid-cols-1.gap-4 > div > div > div:last-child {
+.promotions-offers-page .promotion-kpi-grid > div > div > div:last-child {
   background: rgba(255, 255, 255, 0.16) !important;
   color: #FFFFFF !important;
 }
+
+/* KPI icons */
+.promotions-offers-page .promotion-kpi-grid svg {
+  color: #FFFFFF !important;
+}
+
 
 .promotions-offers-page .grid.grid-cols-1.gap-4 > div svg {
   color: #FFFFFF !important;
@@ -7101,3 +7108,266 @@ body {
     width: 100%;
   }
 }
+
+
+/* ==========================================
+   FORTUNA THEME — WEBSITE PREVIEW
+   Red: #C8102E | Blue: #005F99
+   ========================================== */
+
+.website-preview-page {
+  background: linear-gradient(
+    135deg,
+    #FCECEF 0%,
+    #F1F6FA 48%,
+    #E8F4FA 100%
+  );
+  padding: 24px;
+  border-radius: 18px;
+}
+
+/* Page heading */
+.website-preview-page .eyebrow {
+  color: #C8102E;
+  font-weight: 800;
+}
+
+.website-preview-page .page-heading h1 {
+  color: #7C1F32;
+}
+
+/* Main connected website card */
+.website-preview-page .website-preview-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    125deg,
+    #FFF5F6 0%,
+    #FFFFFF 48%,
+    #EEF7FC 100%
+  );
+  border: 1px solid #D8E5ED;
+  border-top: 4px solid transparent;
+  border-image: linear-gradient(
+    90deg,
+    #C8102E,
+    #005F99
+  ) 1;
+  box-shadow: 0 12px 30px rgba(0, 95, 153, 0.09);
+}
+
+/* Website icon */
+.website-preview-page .website-preview-icon {
+  color: #FFFFFF;
+  background: linear-gradient(
+    135deg,
+    #C8102E,
+    #005F99
+  );
+  box-shadow: 0 5px 14px rgba(0, 95, 153, 0.2);
+}
+
+/* Card title */
+.website-preview-page .website-preview-title-row h2 {
+  color: #7C1F32;
+}
+
+/* Environment badge */
+.website-preview-page .website-environment-badge {
+  color: #005F99;
+  background: #DDEFF8;
+  border: 1px solid #C2E0EF;
+}
+
+/* URL panel */
+.website-preview-page .website-url-panel {
+  background: linear-gradient(
+    110deg,
+    #FCECEF,
+    #EAF5FB
+  );
+  border: 1px solid #D5E5EE;
+}
+
+.website-preview-page .website-url-label {
+  color: #7C2D12;
+}
+
+.website-preview-page .website-url-value {
+  color: #005F99;
+  font-weight: 750;
+}
+
+/* Copy URL button */
+.website-preview-page .website-copy-button {
+  color: #005F99;
+  background: #FFFFFF;
+  border: 1px solid #9CC8DE;
+  box-shadow: 0 3px 8px rgba(0, 95, 153, 0.07);
+}
+
+.website-preview-page .website-copy-button:hover {
+  color: #FFFFFF;
+  background: #005F99;
+}
+
+/* Main action */
+.website-preview-page .primary-button {
+  color: #FFFFFF;
+  background: linear-gradient(
+    110deg,
+    #C8102E,
+    #A50D35
+  );
+  border: none;
+  box-shadow: 0 5px 14px rgba(200, 16, 46, 0.2);
+}
+
+.website-preview-page .primary-button:hover {
+  background: linear-gradient(
+    110deg,
+    #A50D25,
+    #005F99
+  );
+  box-shadow: 0 7px 18px rgba(0, 95, 153, 0.2);
+}
+
+/* Description */
+.website-preview-page .website-preview-footer p {
+  color: #66505A;
+}
+
+/* Responsive */
+@media (max-width: 700px) {
+  .website-preview-page {
+    padding: 14px;
+  }
+}
+
+
+/* Promotions & Pricing — List Action Buttons */
+
+/* View */
+.promotions-offers-page .action-view,
+.pricing-management-page .action-view {
+  color: #005F99 !important;
+}
+
+/* Edit */
+.promotions-offers-page .action-edit,
+.pricing-management-page .action-edit {
+  color: #16804A !important;
+}
+
+/* Delete */
+.promotions-offers-page .action-delete,
+.pricing-management-page .action-delete {
+  color: #C8102E !important;
+}
+
+/* Ensure icons inherit text color */
+.promotions-offers-page .action-view svg,
+.promotions-offers-page .action-edit svg,
+.promotions-offers-page .action-delete svg,
+.pricing-management-page .action-view svg,
+.pricing-management-page .action-edit svg,
+.pricing-management-page .action-delete svg {
+  color: inherit !important;
+  stroke: currentColor;
+}
+
+
+/* FORTUNA LIST ACTION COLORS — PROMOTIONS */
+.promotions-offers-page button[title="View"],
+.promotions-offers-page button[aria-label="View"] {
+  color: #005F99 !important;
+}
+
+.promotions-offers-page button[title="Edit"],
+.promotions-offers-page button[aria-label="Edit"] {
+  color: #16804A !important;
+}
+
+.promotions-offers-page button[title="Delete"],
+.promotions-offers-page button[aria-label="Delete"] {
+  color: #C8102E !important;
+}
+
+/* Force Lucide SVG icons to inherit button color */
+.promotions-offers-page button[title="View"] svg,
+.promotions-offers-page button[title="Edit"] svg,
+.promotions-offers-page button[title="Delete"] svg,
+.promotions-offers-page button[aria-label="View"] svg,
+.promotions-offers-page button[aria-label="Edit"] svg,
+.promotions-offers-page button[aria-label="Delete"] svg {
+  color: inherit !important;
+  stroke: currentColor !important;
+}
+
+:global(.promotions-offers-page textarea.promotion-description-field) {
+  background: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #d8dce5 !important;
+  border-radius: 10px !important;
+  min-height: 88px;
+  resize: vertical;
+}
+
+:global(.promotions-offers-page textarea.promotion-description-field:focus) {
+  background: #ffffff !important;
+  border-color: #005f99 !important;
+  box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.10) !important;
+  outline: none;
+}
+
+
+/* =========================================
+   FORTUNA PROMOTION MODAL - FINAL UI FIX
+   ========================================= */
+
+/* Header text must remain white */
+.promotions-offers-page .promotion-modal-header h2 {
+  color: #ffffff !important;
+}
+
+.promotions-offers-page .promotion-modal-header p {
+  color: rgba(255, 255, 255, 0.9) !important;
+}
+
+/* Description wrapper - remove unwanted red background */
+.promotions-offers-page .promotion-description-wrap,
+.promotions-offers-page .promotion-description-wrap > label {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Description label */
+.promotions-offers-page .promotion-description-wrap label span {
+  background: transparent !important;
+  color: #475569 !important;
+}
+
+/* Description textarea */
+.promotions-offers-page textarea.promotion-description-field {
+  display: block !important;
+  width: 100% !important;
+  min-height: 88px;
+  background: #ffffff !important;
+  color: #334155 !important;
+  border: 1px solid #d8dce5 !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  resize: vertical;
+}
+
+.promotions-offers-page textarea.promotion-description-field:focus {
+  background: #ffffff !important;
+  border-color: #005F99 !important;
+  box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.10) !important;
+  outline: none !important;
+}
+
+
