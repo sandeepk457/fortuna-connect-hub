@@ -535,7 +535,7 @@ export default function CategoriesPage() {
     "mb-1.5 block text-xs font-semibold text-[#5B2632]";
 
   return (
-    <div className="space-y-5 pb-8">
+    <div className="category-master-page space-y-5 pb-8">
       {/* PAGE HEADER */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

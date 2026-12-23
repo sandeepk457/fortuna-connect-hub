@@ -569,7 +569,7 @@ const kpis = [
   ];
 
   return (
-    <main className="space-y-4 text-[#263746]">
+    <main className="product-catalogue-page space-y-4 text-[#263746]">
 
       {/* ==================================================
           PAGE HEADER

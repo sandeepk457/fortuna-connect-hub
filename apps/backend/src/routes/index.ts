@@ -11,6 +11,7 @@ import tenantsRoutes from "../modules/tenants/tenants.routes.js";
 import categoriesRoutes from "../modules/catalog/categories/categories.routes.js";
 import productsRoutes from "../modules/catalog/products/products.routes.js";
 import pricingRoutes from "../modules/commercial/pricing/pricing.routes.js";
+import promotionsRoutes from "../modules/commercial/promotions/promotions.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -147,5 +148,8 @@ router.use("/pricing", pricingRoutes);
 
 console.log("✅ PRICING MANAGEMENT ROUTES REGISTERED");
 
+// Promotions & Offers
+router.use("/promotions", promotionsRoutes);
 
+console.log("✅ PROMOTIONS & OFFERS ROUTES REGISTERED");
 export default router;

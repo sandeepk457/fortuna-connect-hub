@@ -254,7 +254,7 @@ export default function PricingManagementPage() {
   // ==========================================================
 
   return (
-    <main className="space-y-4 text-[#263746]">
+    <main className="pricing-management-page space-y-4 text-[#263746]">
 
       {/* ------------------------------------------------------
           PAGE HEADER

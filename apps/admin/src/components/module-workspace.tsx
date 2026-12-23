@@ -315,7 +315,7 @@ export default function ModuleWorkspace({ item, pathname }: Props) {
   }
 
   return (
-    <div className="page-stack">
+    <div className="page-stack website-preview-page">
       <section className="page-heading">
         <div>
           <div className="eyebrow-row">
