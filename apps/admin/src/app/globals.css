@@ -7405,3 +7405,124 @@ body {
 .media-library-page .bg-gradient-to-br p {
   color: white;
 }
+
+
+
+/* ==========================================
+   FORTUNA CONNECT HUB — PREMIUM DARK BRAND
+   COLOR OVERRIDES ONLY
+   ========================================== */
+
+/* Deep red + navy atmosphere */
+.fch-login-root {
+  background-color: #0B1E33 !important;
+  color: #F4F7FA;
+}
+
+.fch-glow-red {
+  background: radial-gradient(
+    circle,
+    rgba(200, 16, 46, 0.28),
+    transparent 70%
+  ) !important;
+}
+
+.fch-glow-blue {
+  background: radial-gradient(
+    circle,
+    rgba(0, 95, 153, 0.22),
+    transparent 70%
+  ) !important;
+}
+
+/* Hero heading */
+.fch-line-one {
+  color: #F4F7FA !important;
+}
+
+.fch-hero-white {
+  color: #FFFFFF !important;
+}
+
+.fch-hero-gradient {
+  background: linear-gradient(
+    100deg,
+    #C8102E 0%,
+    #E43D55 55%,
+    #005F99 100%
+  ) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+/* Supporting text */
+.fch-hero-description {
+  color: #C5D1DE !important;
+}
+
+.fch-eyebrow {
+  color: #F06A7D !important;
+  border-color: rgba(200, 16, 46, 0.35) !important;
+}
+
+/* Orbit graphics */
+.fch-orbit {
+  border-color: rgba(0, 95, 153, 0.35) !important;
+}
+
+.fch-orbit-node {
+  background: rgba(11, 30, 51, 0.96) !important;
+  border-color: rgba(0, 95, 153, 0.35) !important;
+}
+
+.node-one {
+  color: #E43D55 !important;
+}
+
+.node-two {
+  color: #36A9E1 !important;
+}
+
+.node-three {
+  color: #E7A94B !important;
+}
+
+.node-four {
+  color: #35B99A !important;
+}
+
+/* Orbit labels */
+.fch-orbit-caption {
+  color: #A9BDCF !important;
+}
+
+/* Feature cards */
+.fch-feature-card {
+  background: rgba(15, 39, 64, 0.65) !important;
+  border-color: rgba(120, 155, 185, 0.20) !important;
+}
+
+.fch-feature-text strong {
+  color: #F4F7FA !important;
+}
+
+.fch-feature-text small {
+  color: #AFC0D0 !important;
+}
+
+.red-icon {
+  color: #E43D55 !important;
+  background: rgba(200, 16, 46, 0.13) !important;
+}
+
+.blue-icon {
+  color: #36A9E1 !important;
+  background: rgba(0, 95, 153, 0.16) !important;
+}
+
+/* Branding footer */
+.fch-brand-footer {
+  color: #8FA5B9 !important;
+  border-color: rgba(143, 165, 185, 0.18) !important;
+}
