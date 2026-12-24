@@ -1,6 +1,7 @@
 import {
   BarChart3,
   Building2,
+  Image as ImageIcon,
   Layers,
   LayoutDashboard,
   Megaphone,
@@ -49,13 +50,14 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    label: "Content",
-    icon: Layers,
-    items: [
-      { label: "Banner Studio", href: "/banners" },
-      { label: "Content Pages", href: "/content" },
-    ],
-  },
+  label: "Content",
+  icon: Layers,
+  items: [
+    { label: "Media Library", href: "/media", icon: ImageIcon },
+    { label: "Banner Studio", href: "/banners" },
+    { label: "Content Pages", href: "/content" },
+  ],
+},
   {
     label: "Publishing",
     icon: Send,

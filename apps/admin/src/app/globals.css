@@ -7304,7 +7304,8 @@ body {
   stroke: currentColor !important;
 }
 
-:global(.promotions-offers-page textarea.promotion-description-field) {
+.promotions-offers-page textarea.promotion-description-field {
+
   background: #ffffff !important;
   color: #334155 !important;
   border: 1px solid #d8dce5 !important;
@@ -7313,11 +7314,11 @@ body {
   resize: vertical;
 }
 
-:global(.promotions-offers-page textarea.promotion-description-field:focus) {
+  
+  .promotions-offers-page textarea.promotion-description-field:focus {
   background: #ffffff !important;
   border-color: #005f99 !important;
   box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.10) !important;
-  outline: none;
 }
 
 
@@ -7371,3 +7372,36 @@ body {
 }
 
 
+
+/* Fortuna Media Library Typography */
+.media-library-page {
+  color: #542F35;
+}
+
+.media-library-page h1,
+.media-library-page h2,
+.media-library-page h3 {
+  color: #4B252C;
+}
+
+.media-library-page p,
+.media-library-page label {
+  color: #684B4B;
+}
+
+.media-library-page input,
+.media-library-page textarea {
+  color: #542F35;
+}
+
+.media-library-page input::placeholder,
+.media-library-page textarea::placeholder {
+  color: #A08D89;
+}
+
+/* Preserve white typography on Fortuna gradient KPI cards */
+.media-library-page .bg-gradient-to-br,
+.media-library-page .bg-gradient-to-br h3,
+.media-library-page .bg-gradient-to-br p {
+  color: white;
+}

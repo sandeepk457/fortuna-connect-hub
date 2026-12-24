@@ -12,6 +12,9 @@ import categoriesRoutes from "../modules/catalog/categories/categories.routes.js
 import productsRoutes from "../modules/catalog/products/products.routes.js";
 import pricingRoutes from "../modules/commercial/pricing/pricing.routes.js";
 import promotionsRoutes from "../modules/commercial/promotions/promotions.routes.js";
+import publishingRoutes from "../modules/publishing/publishing.routes.js";
+import mediaRoutes from "../modules/content/media/media.routes.js";
+import bannersRoutes from "../modules/content/banners/banners.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -152,4 +155,21 @@ console.log("✅ PRICING MANAGEMENT ROUTES REGISTERED");
 router.use("/promotions", promotionsRoutes);
 
 console.log("✅ PROMOTIONS & OFFERS ROUTES REGISTERED");
+
+// Publishing
+router.use("/publishing", publishingRoutes);
+
+console.log("✅ PUBLISHING ROUTES REGISTERED");
+
+
+// Media Management
+router.use("/media", mediaRoutes);  
+
+console.log("✅ MEDIA MANAGEMENT ROUTES REGISTERED");
+
+// Banner Management
+router.use("/banners", bannersRoutes);
+
+console.log("✅ BANNER MANAGEMENT ROUTES REGISTERED");
+
 export default router;
