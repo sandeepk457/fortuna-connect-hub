@@ -77,9 +77,7 @@ type ApiStats = {
   failedSchedules?: number;
 };
 
-const API_BASE = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000/api/v1"
-).replace(/\/+$/, "");
+const API_BASE = "/api/backend";
 
 const contentTypes: {
   name: ContentType;
