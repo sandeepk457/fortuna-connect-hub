@@ -7526,3 +7526,423 @@ body {
   color: #8FA5B9 !important;
   border-color: rgba(143, 165, 185, 0.18) !important;
 }
+
+
+/* ==========================================================
+   FORTUNA CONTENT PAGE - STANDARD MODULE DESIGN
+   ========================================================== */
+
+.fc-content-page {
+  font-family: Arial, Helvetica, sans-serif !important;
+  color: #786b6d;
+  background: #f5f7fa;
+}
+
+/* Headings */
+.fc-content-page h1 {
+  color: #514247 !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.5px;
+}
+
+.fc-content-page h2,
+.fc-content-page h3 {
+  color: #554247 !important;
+  font-weight: 650 !important;
+}
+
+/* Text palette */
+.fc-content-page .text-slate-900,
+.fc-content-page .text-slate-800 {
+  color: #514247 !important;
+}
+
+.fc-content-page .text-slate-700 {
+  color: #66545a !important;
+}
+
+.fc-content-page .text-slate-600,
+.fc-content-page .text-slate-500 {
+  color: #817477 !important;
+}
+
+.fc-content-page .text-slate-400 {
+  color: #9b9093 !important;
+}
+
+.fc-content-page p {
+  color: #817477;
+}
+
+/* Labels */
+.fc-content-page label {
+  color: #75666a !important;
+  font-size: 13px;
+  font-weight: 600 !important;
+}
+
+/* Cards */
+.fc-content-page section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(16, 24, 40, 0.045);
+}
+
+/* KPI cards - Fortuna theme */
+.fc-content-page .fc-kpi-card {
+  position: relative;
+  overflow: hidden;
+  min-height: 145px;
+  padding: 20px !important;
+  border: 0 !important;
+  border-radius: 18px !important;
+  color: #fff !important;
+  box-shadow: 0 5px 14px rgba(16, 24, 40, 0.12);
+}
+
+.fc-content-page .fc-kpi-total-pages {
+  background: linear-gradient(120deg, #c8102e, #a90d35) !important;
+}
+
+.fc-content-page .fc-kpi-draft {
+  background: linear-gradient(120deg, #005f99, #064b79) !important;
+}
+
+.fc-content-page .fc-kpi-published {
+  background: linear-gradient(120deg, #a52c50, #74203f) !important;
+}
+
+.fc-content-page .fc-kpi-scheduled {
+  background: linear-gradient(120deg, #078ba5, #006c91) !important;
+}
+
+.fc-content-page .fc-kpi-card,
+.fc-content-page .fc-kpi-card * {
+  color: #fff !important;
+}
+
+.fc-content-page .fc-kpi-card > div:first-child > div {
+  background: rgba(255,255,255,.16) !important;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 12px;
+  padding: 10px;
+}
+
+/* Inputs */
+.fc-content-page input,
+.fc-content-page textarea,
+.fc-content-page select {
+  color: #66545a !important;
+  background: #fff;
+  border-color: #dfe3e8 !important;
+  border-radius: 8px !important;
+  font-family: inherit;
+  font-size: 14px !important;
+}
+
+.fc-content-page input::placeholder,
+.fc-content-page textarea::placeholder {
+  color: #a39a9c !important;
+}
+
+/* Buttons */
+.fc-content-page button {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+/* Table */
+.fc-content-page table th {
+  color: #75666a !important;
+  font-weight: 650;
+}
+
+.fc-content-page table td {
+  color: #765b52 !important;
+}
+
+/* Preview */
+.fc-content-page iframe {
+  background: #fff;
+  border-radius: 10px;
+}
+
+
+/* ==========================================================
+   FORTUNA THEME KPI CARDS
+   ========================================================== */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div {
+  position: relative;
+  min-height: 165px;
+  padding: 23px !important;
+  overflow: hidden;
+  border: 0 !important;
+  border-radius: 17px !important;
+  color: #fff !important;
+  box-shadow: 0 5px 12px rgba(16, 24, 40, 0.12) !important;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Fortuna Red */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div:nth-child(1) {
+  background: linear-gradient(120deg, #c8102e 0%, #a90d35 100%) !important;
+}
+
+/* Fortuna Blue */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div:nth-child(2) {
+  background: linear-gradient(120deg, #006da5 0%, #00436f 100%) !important;
+}
+
+/* Burgundy */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div:nth-child(3) {
+  background: linear-gradient(120deg, #a52b50 0%, #711c3c 100%) !important;
+}
+
+/* Teal */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div:nth-child(4) {
+  background: linear-gradient(120deg, #0795a8 0%, #006b91 100%) !important;
+}
+
+/* KPI hover */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 9px 18px rgba(16, 24, 40, 0.16) !important;
+}
+
+/* KPI labels */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div > div:first-child > span {
+  color: rgba(255, 255, 255, 0.9) !important;
+  font-size: 13px !important;
+  font-weight: 500;
+}
+
+/* KPI numbers */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div > div:last-child {
+  color: #fff !important;
+  font-size: 30px !important;
+  font-weight: 750 !important;
+}
+
+/* KPI icon containers */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div > div:first-child > div {
+  border: 1px solid rgba(255, 255, 255, 0.23);
+  border-radius: 12px !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  padding: 12px !important;
+}
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div svg {
+  color: #fff !important;
+}
+
+/* Decorative background circles */
+
+body:has(input[placeholder="Search pages..."])
+.grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div::after {
+  content: "";
+  position: absolute;
+  width: 145px;
+  height: 145px;
+  right: -48px;
+  top: -65px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  pointer-events: none;
+}
+
+/* ==========================================================
+   EDITOR CARDS
+   ========================================================== */
+
+body:has(input[placeholder="e.g. About Us"])
+section.rounded-xl {
+  border: 1px solid #e5e9f0 !important;
+  border-radius: 12px !important;
+  background: #fff !important;
+  box-shadow: 0 2px 5px rgba(16, 24, 40, 0.045) !important;
+}
+
+body:has(input[placeholder="e.g. About Us"])
+section h2 {
+  color: #475467 !important;
+  font-size: 16px !important;
+}
+
+body:has(input[placeholder="e.g. About Us"])
+section p {
+  color: #788496 !important;
+}
+
+/* Form labels */
+
+body:has(input[placeholder="e.g. About Us"]) label {
+  color: #526071 !important;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+}
+
+/* Inputs, select and textareas */
+
+body:has(input[placeholder="Search pages..."]) input,
+body:has(input[placeholder="Search pages..."]) select,
+body:has(input[placeholder="e.g. About Us"]) input,
+body:has(input[placeholder="e.g. About Us"]) select,
+body:has(input[placeholder="e.g. About Us"]) textarea {
+  border-color: #dfe4ec !important;
+  border-radius: 7px !important;
+  color: #526071 !important;
+  background-color: #fff;
+  font-size: 13px !important;
+  box-shadow: none !important;
+}
+
+body:has(input[placeholder="Search pages..."]) input:focus,
+body:has(input[placeholder="Search pages..."]) select:focus,
+body:has(input[placeholder="e.g. About Us"]) input:focus,
+body:has(input[placeholder="e.g. About Us"]) select:focus,
+body:has(input[placeholder="e.g. About Us"]) textarea:focus {
+  border-color: #005f99 !important;
+  box-shadow: 0 0 0 3px rgba(0, 95, 153, 0.08) !important;
+  outline: none !important;
+}
+
+body:has(input[placeholder="Search pages..."]) input::placeholder,
+body:has(input[placeholder="e.g. About Us"]) input::placeholder,
+body:has(input[placeholder="e.g. About Us"]) textarea::placeholder {
+  color: #a0a9b7 !important;
+}
+
+/* HTML content editor */
+
+body:has(input[placeholder="e.g. About Us"]) textarea.font-mono {
+  min-height: 340px;
+  background: #f8fafc !important;
+  color: #526071 !important;
+  font-family: Consolas, monospace !important;
+  font-size: 12px !important;
+  line-height: 1.8 !important;
+}
+
+/* ==========================================================
+   BUTTONS
+   ========================================================== */
+
+body:has(input[placeholder="Search pages..."])
+button.bg-\[\#C8102E\],
+body:has(input[placeholder="e.g. About Us"])
+button.bg-\[\#C8102E\] {
+  border: 1px solid #c8102e !important;
+  border-radius: 7px !important;
+  background: linear-gradient(110deg, #c8102e 0%, #a90d35 65%, #005f99 100%) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  box-shadow: 0 3px 8px rgba(200, 16, 46, 0.13);
+}
+
+body:has(input[placeholder="Search pages..."])
+button.bg-\[\#C8102E\]:hover,
+body:has(input[placeholder="e.g. About Us"])
+button.bg-\[\#C8102E\]:hover {
+  filter: brightness(0.94);
+  transform: translateY(-1px);
+}
+
+body:has(input[placeholder="Search pages..."])
+button.border.border-slate-200,
+body:has(input[placeholder="e.g. About Us"])
+button.border.border-slate-200 {
+  border-radius: 7px !important;
+  color: #667085 !important;
+  background: #fff !important;
+}
+
+/* ==========================================================
+   WEBSITE PAGES TABLE
+   ========================================================== */
+
+body:has(input[placeholder="Search pages..."]) table thead {
+  background: #f7f9fc !important;
+}
+
+body:has(input[placeholder="Search pages..."]) table th {
+  padding: 13px 16px !important;
+  color: #667085 !important;
+  font-size: 11px !important;
+  font-weight: 650 !important;
+  border-bottom: 1px solid #e8ecf2;
+}
+
+body:has(input[placeholder="Search pages..."]) table td {
+  padding: 15px 16px !important;
+  color: #667085 !important;
+  font-size: 12px !important;
+  border-bottom: 1px solid #edf0f4;
+}
+
+body:has(input[placeholder="Search pages..."]) table tbody tr:hover {
+  background: #f8fafc !important;
+}
+
+/* Status badges */
+
+body:has(input[placeholder="Search pages..."])
+.rounded-full.px-2\.5.py-1 {
+  border-radius: 5px !important;
+  font-size: 10px !important;
+  font-weight: 650 !important;
+}
+
+/* Integration note */
+
+body:has(input[placeholder="Search pages..."])
+.border-blue-100.bg-blue-50\/70,
+body:has(input[placeholder="e.g. About Us"])
+.border-blue-100.bg-blue-50\/70 {
+  border: 1px solid #dce8f2 !important;
+  border-radius: 10px !important;
+  background: #f3f8fc !important;
+}
+
+/* Preview */
+
+body:has(input[placeholder="e.g. About Us"]) iframe {
+  border-radius: 0 0 10px 10px;
+  background: #fff;
+}
+
+/* Responsive */
+
+@media (max-width: 768px) {
+  body:has(input[placeholder="Search pages..."])
+  .grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div {
+    min-height: 130px;
+    padding: 16px !important;
+  }
+
+  body:has(input[placeholder="Search pages..."])
+  .grid.grid-cols-2.gap-3.lg\:grid-cols-4 > div > div:last-child {
+    font-size: 25px !important;
+  }
+}
+

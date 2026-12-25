@@ -15,6 +15,7 @@ import promotionsRoutes from "../modules/commercial/promotions/promotions.routes
 import publishingRoutes from "../modules/publishing/publishing.routes.js";
 import mediaRoutes from "../modules/content/media/media.routes.js";
 import bannersRoutes from "../modules/content/banners/banners.routes.js";
+import websitesRoutes from "../modules/integrations/websites/websites.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -171,5 +172,10 @@ console.log("✅ MEDIA MANAGEMENT ROUTES REGISTERED");
 router.use("/banners", bannersRoutes);
 
 console.log("✅ BANNER MANAGEMENT ROUTES REGISTERED");
+
+// Website Management
+router.use("/websites", websitesRoutes);
+
+console.log("✅ WEBSITE MANAGEMENT ROUTES REGISTERED");
 
 export default router;

@@ -26,6 +26,23 @@ const validateRequired = (value: unknown, field: string) => {
   }
 };
 
+const validateContentSnapshot = (
+  value: Record<string, unknown>,
+  field = "Content snapshot"
+) => {
+  if (
+    !value ||
+    typeof value !== "object" ||
+    Array.isArray(value)
+  ) {
+    throw new ApiError(
+      400,
+      `${field} must be a valid object`,
+      "VALIDATION_ERROR"
+    );
+  }
+};
+
 const withTransaction = async <T>(
   callback: (client: PoolClient) => Promise<T>
 ): Promise<T> => {
@@ -106,7 +123,7 @@ export const publishingService = {
     validateUuid(input.tenantId, "tenant ID");
     validateUuid(input.sourceId, "source ID");
     validateRequired(input.contentType, "Content type");
-    validateRequired(input.contentSnapshot, "Content snapshot");
+    validateContentSnapshot(input.contentSnapshot);
 
     return withTransaction(async (client) => {
       return publishingRepository.createPublishingRecord(client, input);
@@ -121,7 +138,7 @@ export const publishingService = {
   }) {
     validateUuid(input.tenantId, "tenant ID");
     validateUuid(input.recordId, "publishing record ID");
-    validateRequired(input.contentSnapshot, "Content snapshot");
+    validateContentSnapshot(input.contentSnapshot);
 
     return withTransaction(async (client) => {
       const version = await publishingRepository.createPublishingVersion(
@@ -190,7 +207,11 @@ export const publishingService = {
       );
 
       if (!result) {
-        throw new ApiError(404, "Publishing record or version not found", "NOT_FOUND");
+        throw new ApiError(
+          404,
+          "Publishing record or version not found",
+          "NOT_FOUND"
+        );
       }
 
       return result;
@@ -216,7 +237,11 @@ export const publishingService = {
     }
 
     if (scheduleDate.getTime() <= Date.now()) {
-      throw new ApiError(400, "Scheduled date must be in the future", "INVALID_DATE");
+      throw new ApiError(
+        400,
+        "Scheduled date must be in the future",
+        "INVALID_DATE"
+      );
     }
 
     return withTransaction(async (client) => {
@@ -230,7 +255,11 @@ export const publishingService = {
       );
 
       if (!schedule) {
-        throw new ApiError(404, "Publishing record or version not found", "NOT_FOUND");
+        throw new ApiError(
+          404,
+          "Publishing record or version not found",
+          "NOT_FOUND"
+        );
       }
 
       return schedule;
@@ -287,7 +316,6 @@ export const publishingService = {
     );
   },
 
-  
   async syncSourceModules(tenantId: string, performedBy?: string) {
     validateUuid(tenantId, "tenant ID");
 
@@ -309,7 +337,6 @@ export const publishingService = {
       };
     });
   },
-
 
   async getPublishingStats(tenantId: string) {
     validateUuid(tenantId, "tenant ID");
