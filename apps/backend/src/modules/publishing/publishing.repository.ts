@@ -524,52 +524,55 @@ export const publishingRepository = {
     const previousStatus = record.status;
 
     const versionUpdate = await client.query(
-      `UPDATE publishing_versions
-       SET status = $1,
-           published_by = CASE
-             WHEN $1 = 'published' THEN $2
-             ELSE published_by
-           END,
-           published_at = CASE
-             WHEN $1 = 'published' THEN NOW()
-             ELSE published_at
-           END
-       WHERE id = $3
-         AND publishing_record_id = $4
-         AND tenant_id = $5
-       RETURNING *`,
-      [
-        status,
-        performedBy ?? null,
-        versionId,
-        publishingRecordId,
-        tenantId,
-      ]
-    );
+  `UPDATE publishing_versions
+   SET status = $1,
+       published_by = CASE
+         WHEN $2 = 'published' THEN $3
+         ELSE published_by
+       END,
+       published_at = CASE
+         WHEN $2 = 'published' THEN NOW()
+         ELSE published_at
+       END
+   WHERE id = $4
+     AND publishing_record_id = $5
+     AND tenant_id = $6
+   RETURNING *`,
+  [
+    status,
+    status,
+    performedBy ?? null,
+    versionId,
+    publishingRecordId,
+    tenantId,
+  ]
+);
 
     const recordUpdate = await client.query(
-      `UPDATE publishing_records
-       SET status = $1,
-           published_at = CASE
-             WHEN $1 = 'published' THEN NOW()
-             ELSE published_at
-           END,
-           unpublished_at = CASE
-             WHEN $1 = 'unpublished' THEN NOW()
-             ELSE unpublished_at
-           END,
-           updated_by = $2,
-           updated_at = NOW()
-       WHERE id = $3
-         AND tenant_id = $4
-       RETURNING *`,
-      [
-        status,
-        performedBy ?? null,
-        publishingRecordId,
-        tenantId,
-      ]
-    );
+  `UPDATE publishing_records
+   SET status = $1,
+       published_at = CASE
+         WHEN $2 = 'published' THEN NOW()
+         ELSE published_at
+       END,
+       unpublished_at = CASE
+         WHEN $3 = 'unpublished' THEN NOW()
+         ELSE unpublished_at
+       END,
+       updated_by = $4,
+       updated_at = NOW()
+   WHERE id = $5
+     AND tenant_id = $6
+   RETURNING *`,
+  [
+    status,
+    status,
+    status,
+    performedBy ?? null,
+    publishingRecordId,
+    tenantId,
+  ]
+);
 
     await this.createPublishingHistory(client, {
       tenantId,
@@ -896,6 +899,8 @@ export const publishingRepository = {
         contentSnapshot: { ...row },
       });
     }
+
+
 
     // BANNERS
 const bannersResult = await client.query(

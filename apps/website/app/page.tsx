@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 
 type Product = {
-  id: number;
+  id: string | number;
   name: string;
   pack: string;
   category: string;
@@ -70,87 +70,127 @@ const banners = [
   },
 ];
 
-const products: Product[] = [
-  {
-    id: 1,
-    name: "Pepsi",
-    pack: "500 ml Bottle",
-    category: "Cola",
-    price: 35,
-    color: "#0877b9",
-    accent: "#c5efff",
-    tag: "Bestseller",
-    description: "The bold, refreshing cola you know and love.",
-    image: "/products/pepsi-500ml.png",
-  },
-  {
-    id: 2,
-    name: "Pepsi",
-    pack: "330 ml Can",
-    category: "Cola",
-    price: 35,
-    color: "#073b73",
-    accent: "#8ccfff",
-    description: "Big refreshment in a crisp, chilled can.",
-    image: "/products/pepsi-330ml.png",
-  },
-  {
-    id: 3,
-    name: "Mountain Dew",
-    pack: "750 ml Bottle",
-    category: "Citrus",
-    price: 45,
-    oldPrice: 50,
-    color: "#71b928",
-    accent: "#e2ff9b",
-    tag: "Save ₹5",
-    description: "A bold citrus hit for your adventurous side.",
-    image: "/products/mountain-dew-750ml.png",
-  },
-  {
-    id: 4,
-    name: "7UP",
-    pack: "250 ml Can",
-    category: "Lemon-lime",
-    price: 25,
+// const fallbackProducts: Product[] = [
+//   {
+//     id: 1,
+//     name: "Pepsi",
+//     pack: "500 ml Bottle",
+//     category: "Cola",
+//     price: 35,
+//     color: "#0877b9",
+//     accent: "#c5efff",
+//     tag: "Bestseller",
+//     description: "The bold, refreshing cola you know and love.",
+//     image: "/products/pepsi-500ml.png",
+//   },
+//   {
+//     id: 2,
+//     name: "Pepsi",
+//     pack: "330 ml Can",
+//     category: "Cola",
+//     price: 35,
+//     color: "#073b73",
+//     accent: "#8ccfff",
+//     description: "Big refreshment in a crisp, chilled can.",
+//     image: "/products/pepsi-330ml.png",
+//   },
+//   {
+//     id: 3,
+//     name: "Mountain Dew",
+//     pack: "750 ml Bottle",
+//     category: "Citrus",
+//     price: 45,
+//     oldPrice: 50,
+//     color: "#71b928",
+//     accent: "#e2ff9b",
+//     tag: "Save ₹5",
+//     description: "A bold citrus hit for your adventurous side.",
+//     image: "/products/mountain-dew-750ml.png",
+//   },
+//   {
+//     id: 4,
+//     name: "7UP",
+//     pack: "250 ml Can",
+//     category: "Lemon-lime",
+//     price: 25,
+//     color: "#10a875",
+//     accent: "#a7f3d0",
+//     description: "A crisp lemon-lime refreshment.",
+//     image: "/products/7up-250ml.png",
+//   },
+//   {
+//     id: 5,
+//     name: "Mirinda",
+//     pack: "500 ml Bottle",
+//     category: "Orange",
+//     price: 35,
+//     color: "#f28b18",
+//     accent: "#ffe0a3",
+//     tag: "Popular",
+//     description: "Bright orange flavour. Full-on fun.",
+//     image: "/products/mirinda-500ml.png",
+//   },
+//   {
+//     id: 6,
+//     name: "Aquafina",
+//     pack: "1 L Bottle",
+//     category: "Water",
+//     price: 20,
+//     color: "#20b8cf",
+//     accent: "#c4f7ff",
+//     description: "Pure refreshment for every day.",
+//     image: "/products/aquafina-1l.png",
+//   },
+// ];
+
+type StorefrontProductRecord = {
+  source_id?: string;
+  publishing_record_id?: string;
+  content_snapshot?: {
+    id?: string;
+    name?: string;
+    title?: string;
+    sku?: string;
+    brand?: string;
+    uom?: string;
+    packSize?: string;
+    size?: string;
+    categoryName?: string;
+    sellingPrice?: string | number;
+    basePrice?: string | number;
+    imageUrl?: string;
+    description?: string;
+  };
+};
+
+type StorefrontHomeResponse = {
+  success: boolean;
+  data?: {
+    products?: StorefrontProductRecord[];
+  };
+};
+
+function mapStorefrontProduct(record: StorefrontProductRecord): Product | null {
+  const snapshot = record.content_snapshot;
+
+  if (!snapshot) return null;
+
+  const numericPrice = Number(snapshot.sellingPrice ?? snapshot.basePrice ?? 0);
+  const productName = snapshot.name || snapshot.title || snapshot.sku || "Product";
+  const categoryName = snapshot.categoryName || "Other";
+
+  return {
+    id: record.source_id || snapshot.id || record.publishing_record_id || productName,
+    name: productName,
+    pack: snapshot.packSize || snapshot.size || snapshot.uom || "Standard pack",
+    category: categoryName,
+    price: Number.isFinite(numericPrice) ? numericPrice : 0,
     color: "#10a875",
     accent: "#a7f3d0",
-    description: "A crisp lemon-lime refreshment.",
-    image: "/products/7up-250ml.png",
-  },
-  {
-    id: 5,
-    name: "Mirinda",
-    pack: "500 ml Bottle",
-    category: "Orange",
-    price: 35,
-    color: "#f28b18",
-    accent: "#ffe0a3",
-    tag: "Popular",
-    description: "Bright orange flavour. Full-on fun.",
-    image: "/products/mirinda-500ml.png",
-  },
-  {
-    id: 6,
-    name: "Aquafina",
-    pack: "1 L Bottle",
-    category: "Water",
-    price: 20,
-    color: "#20b8cf",
-    accent: "#c4f7ff",
-    description: "Pure refreshment for every day.",
-    image: "/products/aquafina-1l.png",
-  },
-];
-
-const categories = [
-  "All",
-  "Cola",
-  "Citrus",
-  "Lemon-lime",
-  "Orange",
-  "Water",
-];
+    description: snapshot.description || productName,
+    image: snapshot.imageUrl || undefined,
+  };
+}
 
 function ProductArtwork({ product }: { product: Product }) {
   return (
@@ -175,6 +215,71 @@ export default function Home() {
   const [customerName, setCustomerName] = useState("");
   const [customerPhone, setCustomerPhone] = useState("");
   const [address, setAddress] = useState("");
+
+  // Published products from Fortuna Connect Hub.
+  // Static products remain available as a fallback for local/demo continuity.
+  // const [products, setProducts] = useState<Product[]>(fallbackProducts);
+  const [products, setProducts] = useState<Product[]>([]);
+  useEffect(() => {
+    const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
+    console.log("STOREFRONT API BASE URL:", apiBaseUrl);
+
+    if (!apiBaseUrl) {
+      console.warn("NEXT_PUBLIC_API_BASE_URL is not configured. Using static products.");
+      return;
+    }
+
+    const controller = new AbortController();
+
+    async function loadPublishedProducts() {
+      try {
+
+        console.log("API BASE URL:", apiBaseUrl);
+        console.log("FRONTEND ORIGIN:", window.location.origin);
+        const response = await fetch(
+          `/api/storefront/fortuna/home`,
+          {
+            method: "GET",
+            headers: { Accept: "application/json" },
+            signal: controller.signal,
+            cache: "no-store",
+          }
+        );
+
+        if (!response.ok) {
+          throw new Error(`Storefront API returned ${response.status}`);
+        }
+
+        const result = (await response.json()) as StorefrontHomeResponse;
+
+        if (!result.success || !Array.isArray(result.data?.products)) {
+          throw new Error("Storefront API response did not contain published products.");
+        }
+
+        const publishedProducts = result.data.products
+          .map(mapStorefrontProduct)
+          .filter((product): product is Product => product !== null);
+
+        // Only replace the static fallback when published products exist.
+        if (publishedProducts.length > 0) {
+          setProducts(publishedProducts);
+        }
+      } catch (error) {
+        if (error instanceof Error && error.name === "AbortError") return;
+        console.error("Unable to load published storefront products:", error);
+        // Keep the existing static catalogue if the API is unavailable or empty.
+      }
+    }
+
+    loadPublishedProducts();
+
+    return () => controller.abort();
+  }, []);
+
+  const categories = useMemo(
+    () => ["All", ...Array.from(new Set(products.map((product) => product.category).filter(Boolean)))],
+    [products]
+  );
 
   // Banner slider state
   const [activeSlide, setActiveSlide] = useState(0);
@@ -239,7 +344,7 @@ export default function Home() {
     setCartOpen(true);
   }
 
-  function changeQty(id: number, amount: number) {
+  function changeQty(id: string | number, amount: number) {
     setCart((current) =>
       current
         .map((line) =>
