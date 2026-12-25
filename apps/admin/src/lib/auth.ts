@@ -12,15 +12,16 @@ export type CurrentUser = {
   role: string;
 };
 
+
 export async function getCurrentUser(): Promise<CurrentUser | null> {
+  const cookieStore = await cookies();
+  const token = cookieStore.get(SESSION_COOKIE)?.value;
+
+  if (!token) {
+    return null;
+  }
+
   try {
-    const cookieStore = await cookies();
-    const token = cookieStore.get(SESSION_COOKIE)?.value;
-
-    if (!token) {
-      return null;
-    }
-
     const result = await query<{
       id: string;
       full_name: string;
@@ -66,3 +67,4 @@ export async function getCurrentUser(): Promise<CurrentUser | null> {
     return null;
   }
 }
+
