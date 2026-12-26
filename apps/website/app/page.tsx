@@ -6,6 +6,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Search,
   ShoppingBag,
+  Percent,
+  IndianRupee,
+  Gift,
+  Package,
   Menu,
   X,
   Plus,
@@ -177,12 +181,24 @@ type StorefrontPromotionRecord = {
   };
 };
 
+type StorefrontWebsitePageRecord = {
+  publishing_record_id?: string;
+  source_id?: string;
+  title?: string;
+  content_snapshot?: {
+    id?: string;
+    title?: string;
+    slug?: string;
+  };
+};
+
 type StorefrontHomeResponse = {
   success: boolean;
   data?: {
     products?: StorefrontProductRecord[];
     banners?: StorefrontBannerRecord[];
     promotions?: StorefrontPromotionRecord[];
+    websiteContent?: StorefrontWebsitePageRecord[];
   };
 };
 
@@ -201,6 +217,7 @@ type Promotion = {
   description: string;
   offerLabel: string;
   priority: number;
+  promotionType?: string;
 };
 
 function mapStorefrontProduct(record: StorefrontProductRecord): Product | null {
@@ -294,12 +311,13 @@ function mapStorefrontPromotion(
   }
 
   return {
-    id: record.source_id || record.publishing_record_id || snapshot.name || "offer",
-    title: snapshot.name || "Special Offer",
-    description: snapshot.description || "Discover our latest offer.",
-    offerLabel,
-    priority: Number(snapshot.priority || 0),
-  };
+  id: record.source_id || record.publishing_record_id || snapshot.name || "offer",
+  title: snapshot.name || "Special Offer",
+  description: snapshot.description || "Discover our latest offer.",
+  offerLabel,
+  priority: Number(snapshot.priority || 0),
+  promotionType: snapshot.promotionType,
+};
 }
 
 function ProductArtwork({ product }: { product: Product }) {
@@ -333,6 +351,8 @@ export default function Home() {
   const [banners, setBanners] = useState<Banner[]>([]);
   const [stripBanners, setStripBanners] = useState<Banner[]>([]);
   const [promotions, setPromotions] = useState<Promotion[]>([]);
+  const [websitePages, setWebsitePages] =
+  useState<StorefrontWebsitePageRecord[]>([]);
   useEffect(() => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
     console.log("STOREFRONT API BASE URL:", apiBaseUrl);
@@ -396,6 +416,16 @@ export default function Home() {
         setBanners(publishedBanners);
         setStripBanners(publishedStripBanners);
         setPromotions(publishedPromotions);
+        const publishedPages = (result.data.websiteContent || [])
+  .filter((record) => {
+    const slug = record.content_snapshot?.slug;
+    const title =
+      record.content_snapshot?.title || record.title;
+
+    return Boolean(slug && title);
+  });
+
+setWebsitePages(publishedPages);
         setActiveSlide(0);
 
         const publishedProducts = (result.data.products || [])
@@ -512,12 +542,12 @@ export default function Home() {
 
   return (
     <main className="storefront" id="home">
-      <div className="announcement">
+      {/* <div className="announcement">
         <Sparkles size={14} />
         Fresh offers, refreshing moments
         <span>·</span>
         Free delivery on orders above ₹299
-      </div>
+      </div> */}
       {stripBanners.map((banner) => (
         <div className="announcement" key={banner.id}>
           {banner.targetUrl ? (
@@ -539,19 +569,35 @@ export default function Home() {
         </a>
 
         <nav className={mobileMenu ? "main-nav nav-open" : "main-nav"}>
-          <a href="#home" onClick={() => setMobileMenu(false)}>
-            Home
-          </a>
-          <a href="#shop" onClick={() => setMobileMenu(false)}>
-            Shop drinks
-          </a>
-          <a href="#offers" onClick={() => setMobileMenu(false)}>
-            Offers
-          </a>
-          <a href="#about" onClick={() => setMobileMenu(false)}>
-            About
-          </a>
-        </nav>
+  <a href="#home" onClick={() => setMobileMenu(false)}>
+    Home
+  </a>
+
+  <a href="#shop" onClick={() => setMobileMenu(false)}>
+    Shop drinks
+  </a>
+
+  <a href="#offers" onClick={() => setMobileMenu(false)}>
+    Offers
+  </a>
+
+  {websitePages.map((page) => {
+    const slug = page.content_snapshot?.slug;
+    const title = page.content_snapshot?.title || page.title;
+
+    if (!slug || !title) return null;
+
+    return (
+      <a
+        key={page.source_id || page.publishing_record_id || slug}
+        href={`/pages/${encodeURIComponent(slug)}`}
+        onClick={() => setMobileMenu(false)}
+      >
+        {title}
+      </a>
+    );
+  })}
+</nav>
 
         <div className="header-actions">
           <label className="header-search">
@@ -809,45 +855,79 @@ export default function Home() {
         )}
       </section>
 
-      {/* DYNAMIC PUBLISHED OFFERS */}
-      {promotions.length > 0 && (
-        <>
-          {promotions.map((promotion, index) => (
-            <section
-              className="campaign-banner"
-              id={index === 0 ? "offers" : undefined}
-              key={promotion.id}
-            >
-              <div className="campaign-copy">
-                <div className="eyebrow">
-                  <span /> {promotion.offerLabel}
-                </div>
-                <h2>{promotion.title}</h2>
-                <p>{promotion.description}</p>
-                <a href="#shop" className="light-button">
-                  Shop the collection <ArrowRight size={17} />
-                </a>
+      
+{/* PREMIUM DYNAMIC PUBLISHED OFFERS */}
+{promotions.length > 0 && (
+  <section className="offers-section" id="offers">
+    <div className="offers-heading">
+      <div className="eyebrow dark-eyebrow">
+        EXCLUSIVE DEALS
+      </div>
+      <h2>
+        Offers made for <em>you.</em>
+      </h2>
+      <p>
+        Discover exciting savings on your favourite beverages.
+      </p>
+    </div>
+
+    <div className="offers-grid">
+      {promotions.map((promotion) => {
+        const offerType = promotion.promotionType?.toUpperCase();
+
+const OfferIcon =
+  offerType === "PERCENTAGE"
+    ? Percent
+    : offerType === "FIXED"
+      ? IndianRupee
+      : offerType === "BUY_X_GET_Y"
+        ? Gift
+        : offerType === "COMBO"
+          ? Package
+          : Tag;
+
+        return (
+          <article className="offer-card" key={promotion.id}>
+            <div className="offer-card-top">
+              <div className="offer-icon">
+                <OfferIcon size={25} strokeWidth={2.2} />
               </div>
 
-              <div className="campaign-art">
-                <div className="campaign-circle" />
-                <div className="campaign-can">
-                  OFFER<span>♪</span>
-                </div>
-                <div className="campaign-bubble bubble-one" />
-                <div className="campaign-bubble bubble-two" />
-                <div className="offer-burst">
-                  SPECIAL
-                  <br />
-                  <b>DEAL</b>
-                </div>
-              </div>
-            </section>
-          ))}
-        </>
-      )}
+              <span className="offer-type">
+                SPECIAL OFFER
+              </span>
+            </div>
 
-      {promotions.length === 0 && <div id="offers" />}
+            <div className="offer-card-content">
+              <span className="offer-label">
+                {promotion.offerLabel}
+              </span>
+
+              <h3>{promotion.title}</h3>
+
+              <p>{promotion.description}</p>
+            </div>
+
+            <div className="offer-card-footer">
+              <a href="#shop" className="offer-shop-link">
+                Shop the collection
+                <ArrowRight size={17} />
+              </a>
+
+              <div className="offer-decoration">
+                <OfferIcon size={35} strokeWidth={1.8} />
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}
+{promotions.length === 0 && <div id="offers" />}
+
+
+     
 
       {/* ABOUT */}
       <section className="story-section" id="about">
