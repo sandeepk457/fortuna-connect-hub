@@ -47,6 +47,7 @@ type PublishingRecord = {
   createdAt?: string;
   latestVersionId?: string;
   latestVersionNumber?: number;
+  latestVersionStatus?: string;
   contentSnapshot?: Record<string, unknown>;
 };
 
@@ -184,8 +185,15 @@ function normalizeRecord(value: unknown, index: number): PublishingRecord | null
     sourceId: getText(obj, ["source_id", "sourceId"]),
     createdAt: getText(obj, ["created_at", "createdAt"]),
     latestVersionId: getText(obj, ["latestVersionId", "latest_version_id"]),
-    latestVersionNumber: Number(obj.latestVersionNumber ?? obj.latest_version_number ?? 0) || undefined,
-    contentSnapshot: snapshot || undefined,
+    latestVersionNumber: Number(
+  obj.latestVersionNumber ?? obj.latest_version_number ?? 0
+) || undefined,
+latestVersionStatus: getText(
+  obj,
+  ["latestVersionStatus", "latest_version_status"],
+  getText(obj, ["status"], "draft")
+),
+contentSnapshot: snapshot || undefined,
   };
 }
 
@@ -367,13 +375,33 @@ export default function PublishingPage() {
     finally { setHistoryLoading(false); }
   };
 
-  const filteredRecords = useMemo(() => records.filter((record) => {
-    const matchesType = activeType === "All" || record.type === activeType;
-    const matchesSearch = `${record.title} ${record.description}`.toLowerCase().includes(search.toLowerCase());
-    const status = record.status.toLowerCase();
-    const matchesTab = activeTab === "pending" ? ["draft", "pending"].includes(status) : activeTab === "history" ? ["published", "unpublished", "archived"].includes(status) : false;
-    return matchesType && matchesSearch && matchesTab;
-  }), [records, activeType, search, activeTab]);
+  const filteredRecords = useMemo(
+  () =>
+    records.filter((record) => {
+      const matchesType =
+        activeType === "All" || record.type === activeType;
+
+      const matchesSearch =
+        `${record.title} ${record.description}`
+          .toLowerCase()
+          .includes(search.toLowerCase());
+
+      const recordStatus = record.status.toLowerCase();
+      const versionStatus = (
+        record.latestVersionStatus || record.status
+      ).toLowerCase();
+
+      const matchesTab =
+        activeTab === "pending"
+          ? ["draft", "pending"].includes(versionStatus)
+          : activeTab === "history"
+            ? ["published", "unpublished", "archived"].includes(recordStatus)
+            : false;
+
+      return matchesType && matchesSearch && matchesTab;
+    }),
+  [records, activeType, search, activeTab]
+);
 
   const pendingCount = stats.draftCount ?? records.filter((record) => ["draft", "pending"].includes(record.status.toLowerCase())).length;
   const publishedCount = stats.publishedCount ?? records.filter((record) => record.status.toLowerCase() === "published").length;
@@ -692,7 +720,12 @@ export default function PublishingPage() {
                     <td className="px-5 py-4 text-sm font-bold text-[#5B2632]">{record.title}</td>
                     <td className="px-5 py-4 text-xs font-medium text-[#7C2D12]">{record.type}</td>
                     <td className="px-5 py-4 text-xs text-[#80505A]">{record.description}</td>
-                    <td className="px-5 py-4 text-xs font-semibold text-[#68434C]">{record.status}</td>
+                    <td className="px-5 py-4 text-xs font-semibold text-[#68434C]">
+                    {record.latestVersionStatus || record.status}
+                     {record.latestVersionNumber
+                        ? ` · V${record.latestVersionNumber}`
+                      : ""}
+                        </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-wrap items-center gap-3">
                         <button type="button" onClick={handlePreview} className="text-xs font-bold text-[#005F99] transition hover:underline">Preview</button>

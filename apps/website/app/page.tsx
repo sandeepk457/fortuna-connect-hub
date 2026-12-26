@@ -42,34 +42,6 @@ type CartLine = {
   qty: number;
 };
 
-// PepsiCo promotional banners
-const banners = [
-  {
-    id: 1,
-    image: "/banners/PepsiCo%E2%80%99s%20Chilled%20Beverage%20Showcase.png",
-    alt: "PepsiCo chilled beverage collection",
-    title: "Discover Your Favourite Refreshment",
-  },
-  {
-    id: 2,
-    image: "/banners/PepsiCo%20Tropical%20Beverage%20Showcase-2.png",
-    alt: "PepsiCo tropical beverage collection",
-    title: "Make Every Moment Refreshing",
-  },
-  {
-    id: 3,
-    image: "/banners/PepsiCo%20Refreshment%20Ice%20Splash-1.png",
-    alt: "PepsiCo refreshment ice splash",
-    title: "Feel the Refreshment",
-  },
-  {
-    id: 4,
-    image: "/banners/Refresh%20Every%20Moment.png",
-    alt: "PepsiCo Refresh Every Moment",
-    title: "Refresh Every Moment",
-  },
-];
-
 // const fallbackProducts: Product[] = [
 //   {
 //     id: 1,
@@ -163,11 +135,72 @@ type StorefrontProductRecord = {
   };
 };
 
+type StorefrontBannerRecord = {
+  source_id?: string;
+  publishing_record_id?: string;
+  content_snapshot?: {
+    id?: string;
+    title?: string;
+    description?: string;
+    desktopMediaUrl?: string;
+    mobileMediaUrl?: string;
+    desktopImageUrl?: string;
+    mobileImageUrl?: string;
+    altText?: string;
+    placement?: string;
+    targetUrl?: string;
+    ctaLabel?: string;
+    sortOrder?: number;
+    startAt?: string | null;
+    endAt?: string | null;
+  };
+};
+
+type StorefrontPromotionRecord = {
+  source_id?: string;
+  publishing_record_id?: string;
+  content_snapshot?: {
+    id?: string;
+    name?: string;
+    description?: string;
+    promotionType?: string;
+    discountValue?: number | string;
+    maxDiscount?: number | string;
+    minOrderValue?: number | string;
+    buyQuantity?: number | string;
+    getQuantity?: number | string;
+    startDate?: string | null;
+    endDate?: string | null;
+    sourceStatus?: string;
+    priority?: number;
+    products?: { id: string; name: string; sku?: string }[];
+  };
+};
+
 type StorefrontHomeResponse = {
   success: boolean;
   data?: {
     products?: StorefrontProductRecord[];
+    banners?: StorefrontBannerRecord[];
+    promotions?: StorefrontPromotionRecord[];
   };
+};
+
+type Banner = {
+  id: string;
+  image: string;
+  alt: string;
+  title: string;
+  targetUrl?: string;
+  placement?: string;
+};
+
+type Promotion = {
+  id: string;
+  title: string;
+  description: string;
+  offerLabel: string;
+  priority: number;
 };
 
 function mapStorefrontProduct(record: StorefrontProductRecord): Product | null {
@@ -189,6 +222,83 @@ function mapStorefrontProduct(record: StorefrontProductRecord): Product | null {
     accent: "#a7f3d0",
     description: snapshot.description || productName,
     image: snapshot.imageUrl || undefined,
+  };
+}
+
+function mapStorefrontBanner(
+  record: StorefrontBannerRecord
+): Banner | null {
+  const snapshot = record.content_snapshot;
+  if (!snapshot) return null;
+
+  const image =
+    snapshot.desktopMediaUrl ||
+    snapshot.desktopImageUrl ||
+    snapshot.mobileMediaUrl ||
+    snapshot.mobileImageUrl;
+
+  if (!image) return null;
+
+  const now = Date.now();
+  const start = snapshot.startAt ? new Date(snapshot.startAt).getTime() : null;
+  const end = snapshot.endAt ? new Date(snapshot.endAt).getTime() : null;
+
+  if (start !== null && (!Number.isFinite(start) || now < start)) return null;
+  if (end !== null && (!Number.isFinite(end) || now > end)) return null;
+
+  return {
+    id: record.source_id || record.publishing_record_id || image,
+    image,
+    alt: snapshot.altText || snapshot.title || "Storefront banner",
+    title: snapshot.title || "Discover our latest collection",
+    targetUrl: snapshot.targetUrl || undefined,
+    placement: snapshot.placement,
+  };
+}
+
+function mapStorefrontPromotion(
+  record: StorefrontPromotionRecord
+): Promotion | null {
+  const snapshot = record.content_snapshot;
+  if (!snapshot || snapshot.sourceStatus?.toLowerCase() !== "active") {
+    return null;
+  }
+
+  const now = Date.now();
+  const start = snapshot.startDate ? new Date(snapshot.startDate).getTime() : null;
+  const end = snapshot.endDate ? new Date(snapshot.endDate).getTime() : null;
+
+  if (start !== null && (!Number.isFinite(start) || now < start)) return null;
+  if (end !== null && (!Number.isFinite(end) || now > end)) return null;
+
+  const value = Number(snapshot.discountValue ?? 0);
+  let offerLabel = "SPECIAL OFFER";
+
+  switch (snapshot.promotionType) {
+    case "PERCENTAGE":
+      offerLabel = `${value}% OFF`;
+      break;
+    case "FIXED":
+      offerLabel = `₹${value} OFF`;
+      break;
+    case "BUY_X_GET_Y":
+      offerLabel = `BUY ${snapshot.buyQuantity ?? "X"} GET ${snapshot.getQuantity ?? "Y"}`;
+      break;
+    case "COMBO":
+      offerLabel = "COMBO OFFER";
+      break;
+  }
+
+  if (snapshot.maxDiscount && snapshot.promotionType === "PERCENTAGE") {
+    offerLabel += ` · UP TO ₹${snapshot.maxDiscount}`;
+  }
+
+  return {
+    id: record.source_id || record.publishing_record_id || snapshot.name || "offer",
+    title: snapshot.name || "Special Offer",
+    description: snapshot.description || "Discover our latest offer.",
+    offerLabel,
+    priority: Number(snapshot.priority || 0),
   };
 }
 
@@ -220,12 +330,15 @@ export default function Home() {
   // Static products remain available as a fallback for local/demo continuity.
   // const [products, setProducts] = useState<Product[]>(fallbackProducts);
   const [products, setProducts] = useState<Product[]>([]);
+  const [banners, setBanners] = useState<Banner[]>([]);
+  const [stripBanners, setStripBanners] = useState<Banner[]>([]);
+  const [promotions, setPromotions] = useState<Promotion[]>([]);
   useEffect(() => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
     console.log("STOREFRONT API BASE URL:", apiBaseUrl);
 
     if (!apiBaseUrl) {
-      console.warn("NEXT_PUBLIC_API_BASE_URL is not configured. Using static products.");
+      console.warn("NEXT_PUBLIC_API_BASE_URL is not configured. Storefront content could not be loaded.");
       return;
     }
 
@@ -252,22 +365,48 @@ export default function Home() {
 
         const result = (await response.json()) as StorefrontHomeResponse;
 
-        if (!result.success || !Array.isArray(result.data?.products)) {
-          throw new Error("Storefront API response did not contain published products.");
+        if (!result.success || !result.data) {
+          throw new Error("Storefront API response did not contain storefront data.");
         }
 
-        const publishedProducts = result.data.products
+        const mappedBanners = (result.data.banners || [])
+          .map((record) => ({
+            banner: mapStorefrontBanner(record),
+            sortOrder: record.content_snapshot?.sortOrder ?? 0,
+          }))
+          .filter(
+            (item): item is { banner: Banner; sortOrder: number } =>
+              item.banner !== null
+          )
+          .sort((a, b) => a.sortOrder - b.sortOrder)
+          .map((item) => item.banner);
+
+        const publishedBanners = mappedBanners.filter((banner) =>
+          ["home_hero", "home_carousel"].includes(banner.placement || "")
+        );
+        const publishedStripBanners = mappedBanners.filter(
+          (banner) => banner.placement === "promotional_strip"
+        );
+
+        const publishedPromotions = (result.data.promotions || [])
+          .map(mapStorefrontPromotion)
+          .filter((promotion): promotion is Promotion => promotion !== null)
+          .sort((a, b) => b.priority - a.priority);
+
+        setBanners(publishedBanners);
+        setStripBanners(publishedStripBanners);
+        setPromotions(publishedPromotions);
+        setActiveSlide(0);
+
+        const publishedProducts = (result.data.products || [])
           .map(mapStorefrontProduct)
           .filter((product): product is Product => product !== null);
 
-        // Only replace the static fallback when published products exist.
-        if (publishedProducts.length > 0) {
-          setProducts(publishedProducts);
-        }
+        setProducts(publishedProducts);
       } catch (error) {
         if (error instanceof Error && error.name === "AbortError") return;
         console.error("Unable to load published storefront products:", error);
-        // Keep the existing static catalogue if the API is unavailable or empty.
+        // Keep the page usable; dynamic content remains empty until the API is available.
       }
     }
 
@@ -285,25 +424,25 @@ export default function Home() {
   const [activeSlide, setActiveSlide] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Automatic banner rotation
+  // Automatically rotate only when there is more than one published banner.
   useEffect(() => {
-    if (isPaused) return;
+    if (isPaused || banners.length <= 1) return;
 
     const timer = window.setInterval(() => {
       setActiveSlide((current) => (current + 1) % banners.length);
     }, 5000);
 
     return () => window.clearInterval(timer);
-  }, [isPaused]);
+  }, [isPaused, banners.length]);
 
   function nextSlide() {
+    if (banners.length <= 1) return;
     setActiveSlide((current) => (current + 1) % banners.length);
   }
 
   function previousSlide() {
-    setActiveSlide(
-      (current) => (current - 1 + banners.length) % banners.length
-    );
+    if (banners.length <= 1) return;
+    setActiveSlide((current) => (current - 1 + banners.length) % banners.length);
   }
 
   const visibleProducts = useMemo(
@@ -372,13 +511,22 @@ export default function Home() {
   }
 
   return (
-    <main className="storefront">
+    <main className="storefront" id="home">
       <div className="announcement">
         <Sparkles size={14} />
         Fresh offers, refreshing moments
         <span>·</span>
         Free delivery on orders above ₹299
       </div>
+      {stripBanners.map((banner) => (
+        <div className="announcement" key={banner.id}>
+          {banner.targetUrl ? (
+            <a href={banner.targetUrl}>{banner.title}</a>
+          ) : (
+            <span>{banner.title}</span>
+          )}
+        </div>
+      ))}
 
       {/* HEADER */}
       <header className="site-header">
@@ -440,84 +588,96 @@ export default function Home() {
         </div>
       </header>
 
-      {/* PEPSICO HERO SLIDER */}
-      <section
-        className="hero-slider"
-        id="home"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-        onFocus={() => setIsPaused(true)}
-        onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
-            setIsPaused(false);
-          }
-        }}
-      >
-        <div className="slider-track">
-          {banners.map((banner, index) => (
-            <div
-              key={banner.id}
-              className={`hero-slide ${
-                activeSlide === index ? "active" : ""
-              }`}
-              aria-hidden={activeSlide !== index}
-            >
-              <img
-                src={banner.image}
-                alt={banner.alt}
-                className="hero-slide-image"
-                fetchPriority={index === 0 ? "high" : "auto"}
-              />
-              <div className="hero-slide-overlay" />
-            </div>
-          ))}
-        </div>
-
-        <button
-          className="slider-arrow slider-prev"
-          onClick={previousSlide}
-          aria-label="Previous banner"
-          type="button"
+      {/* DYNAMIC PUBLISHED HERO BANNERS */}
+      {banners.length > 0 && (
+        <section
+          className="hero-slider"
+          onMouseEnter={() => setIsPaused(true)}
+          onMouseLeave={() => setIsPaused(false)}
+          onFocus={() => setIsPaused(true)}
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+              setIsPaused(false);
+            }
+          }}
         >
-          <ChevronLeft size={28} />
-        </button>
-
-        <button
-          className="slider-arrow slider-next"
-          onClick={nextSlide}
-          aria-label="Next banner"
-          type="button"
-        >
-          <ChevronRight size={28} />
-        </button>
-
-        <div className="slider-bottom">
-          <div className="slider-dots" aria-label="Banner navigation">
+          <div className="slider-track">
             {banners.map((banner, index) => (
-              <button
+              <div
                 key={banner.id}
-                type="button"
-                className={`slider-dot ${
-                  activeSlide === index ? "active" : ""
-                }`}
-                onClick={() => setActiveSlide(index)}
-                aria-label={`Go to banner ${index + 1}`}
-                aria-current={activeSlide === index ? "true" : undefined}
-              />
+                className={`hero-slide ${activeSlide === index ? "active" : ""}`}
+                aria-hidden={activeSlide !== index}
+              >
+                {banner.targetUrl ? (
+                  <a href={banner.targetUrl} aria-label={banner.title}>
+                    <img
+                      src={banner.image}
+                      alt={banner.alt}
+                      className="hero-slide-image"
+                      fetchPriority={index === 0 ? "high" : "auto"}
+                    />
+                  </a>
+                ) : (
+                  <img
+                    src={banner.image}
+                    alt={banner.alt}
+                    className="hero-slide-image"
+                    fetchPriority={index === 0 ? "high" : "auto"}
+                  />
+                )}
+                <div className="hero-slide-overlay" />
+              </div>
             ))}
           </div>
 
-          <div className="slider-counter">
-            <span>{String(activeSlide + 1).padStart(2, "0")}</span>
-            <i />
-            <span>{String(banners.length).padStart(2, "0")}</span>
-          </div>
-        </div>
+          {banners.length > 1 && (
+            <>
+              <button
+                className="slider-arrow slider-prev"
+                onClick={previousSlide}
+                aria-label="Previous banner"
+                type="button"
+              >
+                <ChevronLeft size={28} />
+              </button>
 
-        <a href="#shop" className="slider-shop-link">
-          Explore beverages <ArrowRight size={17} />
-        </a>
-      </section>
+              <button
+                className="slider-arrow slider-next"
+                onClick={nextSlide}
+                aria-label="Next banner"
+                type="button"
+              >
+                <ChevronRight size={28} />
+              </button>
+
+              <div className="slider-bottom">
+                <div className="slider-dots" aria-label="Banner navigation">
+                  {banners.map((banner, index) => (
+                    <button
+                      key={banner.id}
+                      type="button"
+                      className={`slider-dot ${activeSlide === index ? "active" : ""}`}
+                      onClick={() => setActiveSlide(index)}
+                      aria-label={`Go to banner ${index + 1}`}
+                      aria-current={activeSlide === index ? "true" : undefined}
+                    />
+                  ))}
+                </div>
+
+                <div className="slider-counter">
+                  <span>{String(activeSlide + 1).padStart(2, "0")}</span>
+                  <i />
+                  <span>{String(banners.length).padStart(2, "0")}</span>
+                </div>
+              </div>
+            </>
+          )}
+
+          <a href="#shop" className="slider-shop-link">
+            Explore beverages <ArrowRight size={17} />
+          </a>
+        </section>
+      )}
 
       {/* BENEFITS */}
       <section className="benefit-strip">
@@ -649,40 +809,45 @@ export default function Home() {
         )}
       </section>
 
-      {/* OFFERS */}
-      <section className="campaign-banner" id="offers">
-        <div className="campaign-copy">
-          <div className="eyebrow">
-            <span /> THE GOOD TIMES OFFER
-          </div>
-          <h2>
-            A little more
-            <br />
-            <em>refreshing.</em>
-          </h2>
-          <p>
-            Stock up on your favourites. Enjoy free delivery on
-            orders above ₹299.
-          </p>
-          <a href="#shop" className="light-button">
-            Shop the collection <ArrowRight size={17} />
-          </a>
-        </div>
+      {/* DYNAMIC PUBLISHED OFFERS */}
+      {promotions.length > 0 && (
+        <>
+          {promotions.map((promotion, index) => (
+            <section
+              className="campaign-banner"
+              id={index === 0 ? "offers" : undefined}
+              key={promotion.id}
+            >
+              <div className="campaign-copy">
+                <div className="eyebrow">
+                  <span /> {promotion.offerLabel}
+                </div>
+                <h2>{promotion.title}</h2>
+                <p>{promotion.description}</p>
+                <a href="#shop" className="light-button">
+                  Shop the collection <ArrowRight size={17} />
+                </a>
+              </div>
 
-        <div className="campaign-art">
-          <div className="campaign-circle" />
-          <div className="campaign-can">
-            7UP<span>♪</span>
-          </div>
-          <div className="campaign-bubble bubble-one" />
-          <div className="campaign-bubble bubble-two" />
-          <div className="offer-burst">
-            FRESH
-            <br />
-            <b>DEAL</b>
-          </div>
-        </div>
-      </section>
+              <div className="campaign-art">
+                <div className="campaign-circle" />
+                <div className="campaign-can">
+                  OFFER<span>♪</span>
+                </div>
+                <div className="campaign-bubble bubble-one" />
+                <div className="campaign-bubble bubble-two" />
+                <div className="offer-burst">
+                  SPECIAL
+                  <br />
+                  <b>DEAL</b>
+                </div>
+              </div>
+            </section>
+          ))}
+        </>
+      )}
+
+      {promotions.length === 0 && <div id="offers" />}
 
       {/* ABOUT */}
       <section className="story-section" id="about">

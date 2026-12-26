@@ -746,3 +746,49 @@ button,input,textarea{font:inherit}button,a{-webkit-tap-highlight-color:transpar
     font-size: 14px;
   }
 }
+
+
+/* =========================================
+   HERO BANNER - FULL IMAGE VISIBILITY FIX
+========================================= */
+
+.hero-slider {
+  position: relative !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  aspect-ratio: 16 / 6;
+  overflow: hidden !important;
+  background: #06294a;
+}
+
+.slider-track,
+.hero-slide {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.hero-slide-image {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  animation: none !important;
+}
+
+/* Mobile responsive banner */
+@media (max-width: 600px) {
+  .hero-slider {
+    aspect-ratio: 16 / 9;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .hero-slide-image {
+    object-fit: contain !important;
+    object-position: center center !important;
+  }
+}
