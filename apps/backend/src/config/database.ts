@@ -15,6 +15,10 @@ pool.on("error", (error) => {
 });
 
 export async function checkDatabaseConnection() {
+  console.log("[DB DEBUG]", {
+  configured: Boolean(env.DATABASE_URL),
+  length: env.DATABASE_URL?.length ?? 0,
+});
   if (!env.DATABASE_URL) {
     return {
       configured: false,

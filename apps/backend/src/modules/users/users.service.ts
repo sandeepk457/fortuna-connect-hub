@@ -78,6 +78,7 @@ export const usersService = {
     data: CreateUserInput,
     actor: {
       id: string;
+      tenantId: string;
       role: string;
     }
   ) {
@@ -120,6 +121,7 @@ export const usersService = {
       roleId: data.roleId,
       passwordHash,
       createdBy: actor.id,
+      tenantId: actor.tenantId,
     });
 
     return {

@@ -11,7 +11,11 @@ import {
 import { ApiError } from "../../utils/ApiError.js";
 import { ApiResponse } from "../../utils/ApiResponse.js";
 
-type Actor = Parameters<typeof usersService.createUser>[1];
+type Actor = {
+  id: string;
+  tenantId: string;
+  role: string;
+};
 
 function getActor(req: Request): Actor {
   const currentUser = (req as Request & { currentUser?: Actor }).currentUser;

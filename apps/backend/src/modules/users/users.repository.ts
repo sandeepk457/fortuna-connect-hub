@@ -191,6 +191,7 @@ export const usersRepository = {
     roleId: number;
     passwordHash: string;
     createdBy: string;
+    tenantId: string;
   }) {
     const client = await pool.connect();
 
@@ -198,28 +199,30 @@ export const usersRepository = {
       await client.query("BEGIN");
 
       const result = await client.query(
-        `INSERT INTO connecthub_users
-          (
-            username,
-            email,
-            full_name,
-            role_id,
-            password_hash,
-            is_active,
-            is_locked,
-            failed_login_attempts,
-            created_at,
-            updated_at
-          )
-         VALUES ($1, $2, $3, $4, $5, FALSE, FALSE, 0, NOW(), NOW())
-         RETURNING user_id`,
-        [
-          data.username,
-          data.email,
-          data.fullName,
-          data.roleId,
-          data.passwordHash,
-        ]
+      `INSERT INTO connecthub_users
+  (
+    tenant_id,
+    username,
+    email,
+    full_name,
+    role_id,
+    password_hash,
+    is_active,
+    is_locked,
+    failed_login_attempts,
+    created_at,
+    updated_at
+  )
+ VALUES ($1, $2, $3, $4, $5, $6, FALSE, FALSE, 0, NOW(), NOW())
+ RETURNING user_id`,
+[
+  data.tenantId,
+  data.username,
+  data.email,
+  data.fullName,
+  data.roleId,
+  data.passwordHash,
+]
       );
 
       const userId = result.rows[0].user_id;
