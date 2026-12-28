@@ -17,6 +17,7 @@ import mediaRoutes from "../modules/content/media/media.routes.js";
 import bannersRoutes from "../modules/content/banners/banners.routes.js";
 import websitesRoutes from "../modules/integrations/websites/websites.routes.js";
 import storefrontRoutes from "../modules/storefront/storefront.routes.js";
+import menuManagementRoutes from "../modules/menu-management.routes.js";
 const router = Router();
 
 console.log("MAIN ROUTER INSTANCE CREATED");
@@ -183,5 +184,10 @@ console.log("✅ WEBSITE MANAGEMENT ROUTES REGISTERED");
 router.use("/storefront", storefrontRoutes);
 
 console.log("✅ STOREFRONT ROUTES REGISTERED");
+
+// Menu Management
+router.use("/menus", menuManagementRoutes);
+
+console.log("✅ MENU MANAGEMENT ROUTES REGISTERED");
 
 export default router;

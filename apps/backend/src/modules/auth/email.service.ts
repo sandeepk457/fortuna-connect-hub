@@ -165,6 +165,13 @@ async function sendEmail(data: {
     throw new Error("Local Gmail SMTP transporter is not configured.");
   }
 
+  console.log("[LOCAL MAIL CONFIG]", {
+  environment: env.NODE_ENV,
+  userConfigured: Boolean(env.MAIL_USER),
+  passwordConfigured: Boolean(env.MAIL_PASS),
+  host: env.MAIL_HOST,
+});
+
   if (!env.MAIL_USER || !env.MAIL_PASS) {
     throw new Error("MAIL_USER or MAIL_PASS is not configured.");
   }
