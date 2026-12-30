@@ -6,6 +6,7 @@ import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import {  useRef } from "react";
+
 import {
   Bell,
   ChevronDown,
@@ -17,6 +18,17 @@ import {
   Search,
   Settings2,
   X,
+  Package,
+  ShoppingCart,
+  Wallet,
+  Layers,
+  Send,
+  BarChart3,
+  Settings,
+  Image as ImageIcon,
+  Building2,
+  Globe,
+  FolderTree,
 } from "lucide-react";
 
 import {
@@ -26,6 +38,7 @@ import {
 } from "@/lib/navigation";
 
 import type { CurrentUser } from "@/lib/auth";
+
 
 type Props = {
   user: CurrentUser;
@@ -41,10 +54,125 @@ export default function AppShell({ user, children }: Props) {
   const profileDropdownRef = useRef<HTMLDivElement>(null);
 
 
+type DynamicMenu = {
+  menu_id: string;
+  menu_label: string;
+  menu_key: string;
+  route_path: string | null;
+  icon_name: string | null;
+  menu_level: number;
+  sort_order: number;
+  is_active: boolean;
+  is_visible: boolean;
+  children: DynamicMenu[];
+};
+
+type DynamicGroup = {
+  label: string;
+  icon: React.ElementType;
+  items: {
+    label: string;
+    href: string;
+    phase?: "MVP" | "PHASE 2";
+  }[];
+};
+
+const menuIconMap: Record<string, React.ElementType> = {
+  Package,
+  ShoppingCart,
+  Wallet,
+  Layers,
+  Send,
+  BarChart3,
+  Settings,
+  Image: ImageIcon,
+  Building2,
+  Globe,
+  FolderTree,
+};
+
+const [dynamicGroups, setDynamicGroups] =
+  useState<DynamicGroup[]>(navigationGroups);
+
+const [menusLoading, setMenusLoading] = useState(true);
+
+useEffect(() => {
+  let cancelled = false;
+
+  async function loadAdminMenus() {
+    try {
+      const response = await fetch(
+        "/api/backend/menus?scope=ADMIN&includeInactive=false",
+        {
+          credentials: "include",
+          cache: "no-store",
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Unable to load Admin menus");
+      }
+
+      const result = await response.json();
+
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error("Invalid Admin menu response");
+      }
+
+      const groups: DynamicGroup[] = result.data
+        .filter(
+          (menu: DynamicMenu) =>
+            menu.is_active && menu.is_visible
+        )
+        .sort(
+          (a: DynamicMenu, b: DynamicMenu) =>
+            a.sort_order - b.sort_order
+        )
+        .map((parent: DynamicMenu) => ({
+          label: parent.menu_label,
+          icon:
+            menuIconMap[parent.icon_name || ""] || FolderTree,
+          items: (parent.children || [])
+            .filter(
+              (child: DynamicMenu) =>
+                child.is_active &&
+                child.is_visible &&
+                !!child.route_path
+            )
+            .sort(
+              (a: DynamicMenu, b: DynamicMenu) =>
+                a.sort_order - b.sort_order
+            )
+            .map((child: DynamicMenu) => ({
+              label: child.menu_label,
+              href: child.route_path!,
+            })),
+        }));
+
+      if (!cancelled && groups.length > 0) {
+        setDynamicGroups(groups);
+      }
+    } catch (error) {
+      console.error("Admin navigation loading failed:", error);
+      // Preserve existing navigation as fallback.
+    } finally {
+      if (!cancelled) {
+        setMenusLoading(false);
+      }
+    }
+  }
+
+  loadAdminMenus();
+
+  return () => {
+    cancelled = true;
+  };
+}, []);
+
 
 
   const [expanded, setExpanded] = useState<string[]>(
-    navigationGroups
+    dynamicGroups
       .filter((group) =>
         group.items.some(
           (item) =>
@@ -96,28 +224,30 @@ export default function AppShell({ user, children }: Props) {
 
   const DashboardIcon = dashboardNavigation.icon;
 
-  useEffect(() => {
-    const activeGroup = navigationGroups.find((group) =>
-      group.items.some(
-        (item) =>
-          pathname === item.href ||
-          pathname.startsWith(`${item.href}/`),
-      ),
+  
+useEffect(() => {
+  const activeGroup = dynamicGroups.find((group) =>
+    group.items.some(
+      (item) =>
+        pathname === item.href ||
+        pathname.startsWith(`${item.href}/`),
+    ),
+  );
+
+  if (activeGroup) {
+    setExpanded((old) =>
+      old.includes(activeGroup.label)
+        ? old
+        : [...old, activeGroup.label],
     );
+  }
 
-    if (activeGroup) {
-      setExpanded((old) =>
-        old.includes(activeGroup.label)
-          ? old
-          : [...old, activeGroup.label],
-      );
-    }
+  setMobileOpen(false);
+  setShowSearch(false);
+  setShowProfileMenu(false);
+  setShowNotifications(false);
+}, [pathname, dynamicGroups]);
 
-    setMobileOpen(false);
-    setShowSearch(false);
-    setShowProfileMenu(false);
-    setShowNotifications(false);
-  }, [pathname]);
 
   async function logout() {
   console.log("Logout button clicked");
@@ -149,21 +279,23 @@ export default function AppShell({ user, children }: Props) {
     setSearchText("");
   }
 
-  const searchResults = navigationGroups
-    .flatMap((group) =>
-      group.items.map((item) => ({
-        ...item,
-        group: group.label,
-      })),
-    )
-    .filter(
-      (item) =>
-        !searchText ||
-        `${item.label} ${item.group} ${item.href}`
-          .toLowerCase()
-          .includes(searchText.toLowerCase()),
-    )
-    .slice(0, 8);
+ 
+const searchResults = dynamicGroups
+  .flatMap((group) =>
+    group.items.map((item) => ({
+      ...item,
+      group: group.label,
+    }))
+  )
+  .filter(
+    (item) =>
+      !searchText ||
+      `${item.label} ${item.group} ${item.href}`
+        .toLowerCase()
+        .includes(searchText.toLowerCase())
+  )
+  .slice(0, 8);
+
 
   const showDashboardResult =
     !searchText ||
@@ -233,69 +365,73 @@ export default function AppShell({ user, children }: Props) {
             <span>Dashboard</span>
           </Link>
 
-          {/* Navigation Groups */}
-          {navigationGroups.map((group) => {
-            const GroupIcon = group.icon;
-            const open = expanded.includes(group.label);
+         
+{/* Navigation Groups */}
+{dynamicGroups.map((group) => {
+  const GroupIcon = group.icon;
+  const open = expanded.includes(group.label);
 
-            const isGroupActive = group.items.some(
-              (item) =>
-                pathname === item.href ||
-                pathname.startsWith(`${item.href}/`),
-            );
+  const isGroupActive = group.items.some(
+    (item) =>
+      pathname === item.href ||
+      pathname.startsWith(`${item.href}/`)
+  );
 
-            return (
-              <div
-                className={`nav-group ${
-                  isGroupActive ? "group-active" : ""
-                } ${open ? "nav-group-open" : ""}`}
-                key={group.label}
-              >
-                {/* Group Header */}
-                <button
-                  className={`nav-group-button ${
-                    isGroupActive ? "active-group" : ""
-                  }`}
-                  onClick={() => toggleGroup(group.label)}
-                  title={group.label}
-                  aria-expanded={open}
-                >
-                  <GroupIcon size={20} />
-                  <span>{group.label}</span>
+  return (
+    <div
+      className={`nav-group ${
+        isGroupActive ? "group-active" : ""
+      } ${open ? "nav-group-open" : ""}`}
+      key={group.label}
+    >
+      <button
+        className={`nav-group-button ${
+          isGroupActive ? "active-group" : ""
+        }`}
+        onClick={() => toggleGroup(group.label)}
+        title={group.label}
+        aria-expanded={open}
+      >
+        <GroupIcon size={20} />
 
-                  <ChevronDown
-                    className={`nav-chevron ${open ? "open" : ""}`}
-                    size={17}
-                  />
-                </button>
+        <span>{group.label}</span>
 
-                {/* Sub Navigation */}
-                {open && (
-                  <div className="sub-nav">
-                    {group.items.map((item) => (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={() => setMobileOpen(false)}
-                        className={`sub-nav-item ${
-                          pathname === item.href ? "active" : ""
-                        }`}
-                      >
-                        <span className="sub-nav-dot" />
-                        <span>{item.label}</span>
+        <ChevronDown
+          className={`nav-chevron ${open ? "open" : ""}`}
+          size={17}
+        />
+      </button>
 
-                        {item.phase && (
-                          <small title="Planned for a later release">
-                            P2
-                          </small>
-                        )}
-                      </Link>
-                    ))}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+      {open && (
+        <div className="sub-nav">
+          {group.items.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={`sub-nav-item ${
+                pathname === item.href ? "active" : ""
+              }`}
+            >
+              <span className="sub-nav-dot" />
+
+              <span>{item.label}</span>
+
+              {item.phase && (
+                <small title="Planned for a later release">
+                  P2
+                </small>
+              )}
+            </Link>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+})}
+
+
+
           {/* Sidebar Branding Card - Retained and scrolls with navigation */}
           {!collapsed && (
             <div className="sidebar-footer-card">

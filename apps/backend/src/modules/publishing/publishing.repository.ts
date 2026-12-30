@@ -486,6 +486,7 @@ export const publishingRepository = {
   // UPDATE PUBLISHING STATUS
   // --------------------------------------------------
 
+  
   async updatePublishingStatus(
     client: PoolClient,
     tenantId: string,
@@ -495,7 +496,7 @@ export const publishingRepository = {
     performedBy?: string | null
   ) {
     const recordResult = await client.query(
-      `SELECT id, status
+      `SELECT id, status, content_type, source_id
        FROM publishing_records
        WHERE id = $1
          AND tenant_id = $2
@@ -508,7 +509,7 @@ export const publishingRepository = {
     if (!record) return null;
 
     const versionResult = await client.query(
-      `SELECT id, status
+      `SELECT id, status, content_snapshot
        FROM publishing_versions
        WHERE id = $1
          AND publishing_record_id = $2
@@ -524,55 +525,169 @@ export const publishingRepository = {
     const previousStatus = record.status;
 
     const versionUpdate = await client.query(
-  `UPDATE publishing_versions
-   SET status = $1,
-       published_by = CASE
-         WHEN $2 = 'published' THEN $3
-         ELSE published_by
-       END,
-       published_at = CASE
-         WHEN $2 = 'published' THEN NOW()
-         ELSE published_at
-       END
-   WHERE id = $4
-     AND publishing_record_id = $5
-     AND tenant_id = $6
-   RETURNING *`,
-  [
-    status,
-    status,
-    performedBy ?? null,
-    versionId,
-    publishingRecordId,
-    tenantId,
-  ]
-);
+      `UPDATE publishing_versions
+       SET status = $1,
+           published_by = CASE
+             WHEN $2 = 'published' THEN $3
+             ELSE published_by
+           END,
+           published_at = CASE
+             WHEN $2 = 'published' THEN NOW()
+             ELSE published_at
+           END
+       WHERE id = $4
+         AND publishing_record_id = $5
+         AND tenant_id = $6
+       RETURNING *`,
+      [
+        status,
+        status,
+        performedBy ?? null,
+        versionId,
+        publishingRecordId,
+        tenantId,
+      ]
+    );
 
     const recordUpdate = await client.query(
-  `UPDATE publishing_records
-   SET status = $1,
-       published_at = CASE
-         WHEN $2 = 'published' THEN NOW()
-         ELSE published_at
-       END,
-       unpublished_at = CASE
-         WHEN $3 = 'unpublished' THEN NOW()
-         ELSE unpublished_at
-       END,
-       updated_by = $4,
-       updated_at = NOW()
-   WHERE id = $5
-     AND tenant_id = $6
-   RETURNING *`,
-  [
-    status,
-    status,
-    status,
-    performedBy ?? null,
-    publishingRecordId,
-    tenantId,
-  ]
-);
+      `UPDATE publishing_records
+       SET status = $1,
+           published_at = CASE
+             WHEN $2 = 'published' THEN NOW()
+             ELSE published_at
+           END,
+           unpublished_at = CASE
+             WHEN $3 = 'unpublished' THEN NOW()
+             ELSE unpublished_at
+           END,
+           updated_by = $4,
+           updated_at = NOW()
+       WHERE id = $5
+         AND tenant_id = $6
+       RETURNING *`,
+      [
+        status,
+        status,
+        status,
+        performedBy ?? null,
+        publishingRecordId,
+        tenantId,
+      ]
+    );
+
+    // --------------------------------------------------
+    // WEBSITE CONTENT MENU SYNCHRONIZATION
+    // --------------------------------------------------
+
+    if (
+      record.content_type === "website_content" &&
+      record.source_id
+    ) {
+      const menuKey = `website-content-${record.source_id}`;
+
+      if (status === "published") {
+        const snapshot = version.content_snapshot ?? {};
+
+        const title =
+          typeof snapshot.title === "string"
+            ? snapshot.title.trim()
+            : "";
+
+        const slug =
+          typeof snapshot.slug === "string"
+            ? snapshot.slug.trim()
+            : "";
+
+        if (!title || !slug) {
+          throw new Error(
+            "Cannot publish website content: title or slug is missing."
+          );
+        }
+
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+          throw new Error(
+            "Cannot publish website content: invalid page slug."
+          );
+        }
+
+        const menuResult = await client.query(
+          `INSERT INTO connecthub_menus (
+             tenant_id,
+             parent_menu_id,
+             menu_label,
+             menu_key,
+             route_path,
+             menu_level,
+             sort_order,
+             is_active,
+             is_visible,
+             created_by,
+             updated_by,
+             menu_scope
+           )
+           VALUES (
+             $1,
+             NULL,
+             $2,
+             $3,
+             $4,
+             1,
+             (
+               SELECT COALESCE(MAX(sort_order), -1) + 1
+               FROM connecthub_menus
+               WHERE tenant_id = $1
+                 AND menu_scope = 'WEBSITE'
+                 AND parent_menu_id IS NULL
+             ),
+             TRUE,
+             TRUE,
+             $5,
+             $5,
+             'WEBSITE'
+           )
+           ON CONFLICT (tenant_id, menu_key)
+           DO UPDATE SET
+             menu_label = EXCLUDED.menu_label,
+             route_path = EXCLUDED.route_path,
+             is_active = TRUE,
+             is_visible = TRUE,
+             updated_by = EXCLUDED.updated_by,
+             updated_at = NOW()
+           WHERE connecthub_menus.menu_scope = 'WEBSITE'
+           RETURNING menu_id`,
+          [
+            tenantId,
+            title,
+            menuKey,
+            `/pages/${slug}`,
+            performedBy ?? null,
+          ]
+        );
+
+        if (menuResult.rowCount === 0) {
+          throw new Error(
+            "Website menu synchronization failed: menu key conflicts with a non-WEBSITE menu."
+          );
+        }
+      } else {
+        // Draft or unpublished pages must not appear in the public header.
+        await client.query(
+          `UPDATE connecthub_menus
+           SET is_active = FALSE,
+               is_visible = FALSE,
+               updated_by = $1,
+               updated_at = NOW()
+           WHERE tenant_id = $2
+             AND menu_key = $3
+             AND menu_scope = 'WEBSITE'`,
+          [
+            performedBy ?? null,
+            tenantId,
+            menuKey,
+          ]
+        );
+      }
+    }
 
     await this.createPublishingHistory(client, {
       tenantId,
@@ -589,6 +704,7 @@ export const publishingRepository = {
       version: versionUpdate.rows[0],
     };
   },
+
 
   // --------------------------------------------------
   // CREATE SCHEDULE

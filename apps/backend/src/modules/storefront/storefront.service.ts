@@ -27,6 +27,7 @@ export const storefrontService = {
       promotions,
       banners,
       websiteContent,
+      websiteMenus,
     ] = await Promise.all([
       storefrontRepository.findPublishedContent(tenant.id, "products"),
       storefrontRepository.findPublishedContent(tenant.id, "categories"),
@@ -37,6 +38,7 @@ export const storefrontService = {
         tenant.id,
         "website_content"
       ),
+      storefrontRepository.findWebsiteMenus(tenant.id),
     ]);
 
     return {
@@ -51,6 +53,7 @@ export const storefrontService = {
       promotions,
       banners,
       websiteContent,
+      websiteMenus,
     };
   },
 

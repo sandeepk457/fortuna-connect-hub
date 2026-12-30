@@ -192,6 +192,17 @@ type StorefrontWebsitePageRecord = {
   };
 };
 
+type StorefrontWebsiteMenu = {
+  menu_id: string;
+  parent_menu_id?: string | null;
+  menu_label: string;
+  menu_key: string;
+  route_path: string;
+  menu_level: number;
+  sort_order: number;
+};
+
+
 type StorefrontHomeResponse = {
   success: boolean;
   data?: {
@@ -199,6 +210,7 @@ type StorefrontHomeResponse = {
     banners?: StorefrontBannerRecord[];
     promotions?: StorefrontPromotionRecord[];
     websiteContent?: StorefrontWebsitePageRecord[];
+    websiteMenus?: StorefrontWebsiteMenu[];
   };
 };
 
@@ -353,6 +365,8 @@ export default function Home() {
   const [promotions, setPromotions] = useState<Promotion[]>([]);
   const [websitePages, setWebsitePages] =
   useState<StorefrontWebsitePageRecord[]>([]);
+  const [websiteMenus, setWebsiteMenus] =
+  useState<StorefrontWebsiteMenu[]>([]);
   useEffect(() => {
     const apiBaseUrl = process.env.NEXT_PUBLIC_API_BASE_URL?.replace(/\/$/, "");
     console.log("STOREFRONT API BASE URL:", apiBaseUrl);
@@ -426,6 +440,7 @@ export default function Home() {
   });
 
 setWebsitePages(publishedPages);
+setWebsiteMenus(result.data.websiteMenus || []);
         setActiveSlide(0);
 
         const publishedProducts = (result.data.products || [])
@@ -581,22 +596,42 @@ setWebsitePages(publishedPages);
     Offers
   </a>
 
-  {websitePages.map((page) => {
-    const slug = page.content_snapshot?.slug;
-    const title = page.content_snapshot?.title || page.title;
-
-    if (!slug || !title) return null;
+    {websiteMenus
+  .filter((menu) => !menu.parent_menu_id)
+  .sort((a, b) => a.sort_order - b.sort_order)
+  .map((parentMenu) => {
+    const childMenus = websiteMenus
+      .filter((menu) => menu.parent_menu_id === parentMenu.menu_id)
+      .sort((a, b) => a.sort_order - b.sort_order);
 
     return (
-      <a
-        key={page.source_id || page.publishing_record_id || slug}
-        href={`/pages/${encodeURIComponent(slug)}`}
-        onClick={() => setMobileMenu(false)}
-      >
-        {title}
-      </a>
+      <div className="nav-dropdown" key={parentMenu.menu_id}>
+        <a
+          href={parentMenu.route_path}
+          onClick={() => setMobileMenu(false)}
+        >
+          {parentMenu.menu_label}
+          {childMenus.length > 0 && <span> ▾</span>}
+        </a>
+
+        {childMenus.length > 0 && (
+          <div className="nav-dropdown-menu">
+            {childMenus.map((childMenu) => (
+              <a
+                key={childMenu.menu_id}
+                href={childMenu.route_path}
+                onClick={() => setMobileMenu(false)}
+              >
+                {childMenu.menu_label}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
     );
   })}
+
+
 </nav>
 
 

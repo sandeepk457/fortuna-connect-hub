@@ -130,4 +130,29 @@ export const storefrontRepository = {
 
     return result.rows[0] ?? null;
   },
+
+
+  // Retrieve active and visible WEBSITE navigation menus.
+  async findWebsiteMenus(tenantId: string) {
+    const result = await pool.query(
+      `SELECT
+          menu_id,
+          parent_menu_id,
+          menu_label,
+          menu_key,
+          route_path,
+          menu_level,
+          sort_order
+       FROM connecthub_menus
+       WHERE tenant_id = $1
+         AND menu_scope = 'WEBSITE'
+         AND is_active = TRUE
+         AND is_visible = TRUE
+       ORDER BY menu_level ASC, sort_order ASC`,
+      [tenantId]
+    );
+
+    return result.rows;
+  },
+
 };
